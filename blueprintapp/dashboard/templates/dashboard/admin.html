@@ -1,0 +1,517 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.dashboard {
+    padding: 25px;
+    color: #172b4d;
+}
+
+.welcome {
+    background: linear-gradient(120deg, #123b59, #176b87);
+    color: white;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    margin: 0;
+    opacity: .85;
+}
+
+.section-title {
+    font-weight: 700;
+    margin: 28px 0 16px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 4px 15px rgba(20,40,70,.05);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(20,40,70,.10);
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 14px;
+    margin-top: 17px;
+}
+
+.stat-number {
+    font-size: 27px;
+    font-weight: 700;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.stat-note {
+    color: #8995a7;
+    font-size: 12px;
+}
+
+.blue { background: #e8f1ff; color: #2563eb; }
+.green { background: #e5f8ef; color: #15945c; }
+.orange { background: #fff1df; color: #df851c; }
+.purple { background: #f1eaff; color: #8054ce; }
+.red { background: #ffe9e9; color: #d64d4d; }
+.cyan { background: #e3f8fb; color: #1596a8; }
+
+.info-panel {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(20,40,70,.05);
+    height: 100%;
+}
+
+.info-panel h5 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.info-panel p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.chart-container {
+    position: relative;
+    height: 290px;
+    width: 100%;
+}
+
+.table thead th {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f8fafc;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    font-size: 13px;
+    color: #344054;
+    white-space: nowrap;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .dashboard {
+        padding: 12px;
+    }
+
+    .welcome {
+        padding: 20px;
+    }
+
+    .stat-number {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="dashboard">
+
+    <!-- BIENVENIDA -->
+    <div class="welcome">
+        <h2>¡Bienvenido, Administrador!</h2>
+        <p>Panel de control general de Auto Import. Gestiona y supervisa las operaciones de tu empresa.</p>
+    </div>
+
+    <!-- ESTADISTICAS -->
+    <h5 class="section-title">Resumen general</h5>
+
+    <div class="row g-3">
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon blue">🚘</div>
+                <div class="stat-label">Vehículos registrados</div>
+                <div class="stat-number">{{ total_vehiculos }}</div>
+                <div class="stat-note">Inventario de vehículos</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon green">👥</div>
+                <div class="stat-label">Clientes registrados</div>
+                <div class="stat-number">{{ total_clientes }}</div>
+                <div class="stat-note">Base de clientes</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon purple">👨‍💼</div>
+                <div class="stat-label">Empleados</div>
+                <div class="stat-number">{{ total_empleados }}</div>
+                <div class="stat-note">Personal de la empresa</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon orange">🛒</div>
+                <div class="stat-label">Ventas realizadas</div>
+                <div class="stat-number">{{ total_ventas }}</div>
+                <div class="stat-note">Operaciones registradas</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon cyan">🚢</div>
+                <div class="stat-label">Importaciones</div>
+                <div class="stat-number">{{ total_importaciones }}</div>
+                <div class="stat-note">Importaciones registradas</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon red">💳</div>
+                <div class="stat-label">Pagos registrados</div>
+                <div class="stat-number">{{ total_pagos }}</div>
+                <div class="stat-note">Movimientos de pago</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-6">
+            <div class="stat-card">
+                <div class="stat-icon green">💰</div>
+                <div class="stat-label">Monto total de ventas</div>
+                <div class="stat-number">
+                    Bs. {{ "%.2f"|format(monto_ventas|float) }}
+                </div>
+                <div class="stat-note">Importe acumulado de ventas</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GRAFICOS -->
+    <h5 class="section-title">Análisis y estadísticas</h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-7">
+            <div class="info-panel">
+                <h5>Ventas por mes</h5>
+                <p>Ingresos registrados durante el año actual.</p>
+                <div class="chart-container">
+                    <canvas id="graficoVentas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="info-panel">
+                <h5>Inventario por estado</h5>
+                <p>Distribución de los vehículos registrados.</p>
+                <div class="chart-container">
+                    <canvas id="graficoVehiculos"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ACTIVIDAD RECIENTE -->
+    <h5 class="section-title">Actividad reciente</h5>
+
+    <div class="row g-3 mb-4">
+
+        <!-- ULTIMAS VENTAS -->
+        <div class="col-lg-6">
+            <div class="info-panel">
+                <h5>Últimas ventas</h5>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for venta in ultimas_ventas %}
+                            <tr>
+                                <td>#{{ venta.id_venta }}</td>
+                                <td>{{ venta.fecha_venta }}</td>
+                                <td>{{ venta.cliente.nombre }} {{ venta.cliente.apellido }}</td>
+                                <td>Bs. {{ venta.total }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No hay ventas registradas.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ULTIMAS IMPORTACIONES -->
+        <div class="col-lg-6">
+            <div class="info-panel">
+                <h5>Últimas importaciones</h5>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Proveedor</th>
+                                <th>Costo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for importacion in ultimas_importaciones %}
+                            <tr>
+                                <td>#{{ importacion.id_importacion }}</td>
+                                <td>{{ importacion.fecha_importacion }}</td>
+                                <td>{{ importacion.proveedor.nombre_empresa }}</td>
+                                <td>Bs. {{ importacion.costo_total }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No hay importaciones registradas.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    
+    <!-- CONTROL GENERAL DE CUENTAS -->
+    <h5 class="section-title">Control general de cuentas</h5>
+    <p class="text-muted">Seguimiento de los pagos y ventas de todos los empleados.</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Cuentas pendientes</div>
+                <div class="stat-number text-warning">{{ cuentas_pendientes|length }}</div>
+                <div class="stat-note">Bs. {{ "%.2f"|format(total_por_cobrar|float) }} por cobrar</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Cuentas pagadas</div>
+                <div class="stat-number text-success">{{ cuentas_pagadas|length }}</div>
+                <div class="stat-note">Bs. {{ "%.2f"|format(total_cobrado|float) }} cobrados</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-label">Ventas canceladas</div>
+                <div class="stat-number text-danger">{{ cuentas_canceladas|length }}</div>
+                <div class="stat-note">Operaciones anuladas</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-panel mb-4">
+        <h5>Detalle general de cuentas</h5>
+        <p>Consulta las ventas y los pagos realizados por cada empleado.</p>
+
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#adminPendientes" type="button">
+                    Pendientes ({{ cuentas_pendientes|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#adminPagadas" type="button">
+                    Pagadas ({{ cuentas_pagadas|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#adminCanceladas" type="button">
+                    Canceladas ({{ cuentas_canceladas|length }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            {% for id_tabla, lista in [('adminPendientes', cuentas_pendientes), ('adminPagadas', cuentas_pagadas), ('adminCanceladas', cuentas_canceladas)] %}
+            <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ id_tabla }}">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Venta</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Empleado</th>
+                                <th>Total</th>
+                                <th>Pagado</th>
+                                <th>Saldo</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cuenta in lista %}
+                            <tr>
+                                <td>#{{ cuenta.venta.id_venta }}</td>
+                                <td>{{ cuenta.venta.fecha_venta.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ cuenta.venta.cliente.nombre }} {{ cuenta.venta.cliente.apellido }}</td>
+                                <td>{{ cuenta.venta.empleado.nombre }} {{ cuenta.venta.empleado.apellido_paterno }}</td>
+                                <td>Bs. {{ "%.2f"|format(cuenta.total|float) }}</td>
+                                <td class="text-success">Bs. {{ "%.2f"|format(cuenta.pagado|float) }}</td>
+                                <td class="text-warning">Bs. {{ "%.2f"|format(cuenta.saldo|float) }}</td>
+                                <td>
+                                    <a href="{{ url_for('bp_venta.view', id=cuenta.venta.id_venta) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> Ver
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No hay registros.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+
+</div>
+
+
+<!-- DATOS DEL DASHBOARD -->
+<script id="dashboard-data" type="application/json">
+{{ {
+    'meses': meses,
+    'datos_ventas': datos_ventas,
+    'vehiculos_estado': vehiculos_estado
+} | tojson }}
+</script>
+
+<!-- LIBRERIA CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Recuperar datos enviados desde Flask
+    const datos = JSON.parse(
+        document.getElementById('dashboard-data').textContent
+    );
+
+    // GRAFICO DE VENTAS
+    new Chart(document.getElementById('graficoVentas'), {
+        type: 'bar',
+        data: {
+            labels: datos.meses,
+            datasets: [{
+                label: 'Ventas en Bs.',
+                data: datos.datos_ventas,
+                backgroundColor: '#176b87',
+                borderRadius: 6,
+                maxBarThickness: 35
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // GRAFICO DE VEHICULOS
+    const estados = datos.vehiculos_estado.map(item => item[0]);
+    const cantidades = datos.vehiculos_estado.map(item => item[1]);
+
+    new Chart(document.getElementById('graficoVehiculos'), {
+        type: 'doughnut',
+        data: {
+            labels: estados,
+            datasets: [{
+                data: cantidades,
+                backgroundColor: [
+                    '#176b87',
+                    '#36a2a0',
+                    '#f2b84b',
+                    '#8064c8',
+                    '#e46b6b',
+                    '#7b8da5'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

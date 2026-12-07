@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+{% block title %}Ventas | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-cart-check text-primary me-2"></i>Gestión de ventas</h2>
+            <p class="text-muted mb-0">Administra las ventas y operaciones comerciales.</p>
+        </div>
+        <a href="{{ url_for('bp_venta.create') }}" class="btn btn-primary px-4">
+            <i class="bi bi-plus-circle me-2"></i>Nueva venta
+        </a>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary bg-opacity-10 p-3 text-primary"><i class="bi bi-receipt fs-3"></i></div>
+                    <div><small class="text-muted">Ventas registradas</small><h4 class="fw-bold mb-0">{{ ventas|length }}</h4></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-success bg-opacity-10 p-3 text-success"><i class="bi bi-currency-dollar fs-3"></i></div>
+                    <div><small class="text-muted">Total de ventas</small><h4 class="fw-bold mb-0">Bs {{ "%.2f"|format(ventas|sum(attribute='total')) }}</h4></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-warning bg-opacity-10 p-3 text-warning"><i class="bi bi-clock-history fs-3"></i></div>
+                    <div><small class="text-muted">Pendientes de pago</small><h4 class="fw-bold mb-0">{{ ventas|selectattr('estado','equalto','Pendiente')|list|length }}</h4></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div><h5 class="fw-bold mb-1">Registro de ventas</h5><small class="text-muted">Consulta y administra las operaciones registradas.</small></div>
+                <form method="GET" action="{{ url_for('bp_venta.index') }}" class="d-flex gap-2">
+                    <input type="search" name="q" value="{{ busqueda }}" class="form-control" placeholder="Buscar cliente o CI...">
+                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                    {% if busqueda %}<a href="{{ url_for('bp_venta.index') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>{% endif %}
+                </form>
+            </div>
+        </div>
+        <div class="card-body px-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th>Total</th><th>Estado</th><th class="text-center">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for venta in ventas %}
+                        <tr>
+                            <td class="fw-semibold">V-{{ '%04d'|format(venta.id_venta) }}</td>
+                            <td>{{ venta.fecha_venta.strftime('%d/%m/%Y') if venta.fecha_venta else '-' }}</td>
+                            <td><div class="fw-semibold">{{ venta.cliente.nombre }} {{ venta.cliente.apellido }}</div><small class="text-muted">CI: {{ venta.cliente.ci }}</small></td>
+                            <td>{{ venta.empleado.nombre }} {{ venta.empleado.apellido_paterno }}</td>
+                            <td class="fw-bold">Bs {{ "%.2f"|format(venta.total) }}</td>
+                            <td>
+                                {% if venta.estado == 'Confirmada' %}<span class="badge bg-success-subtle text-success">Confirmada</span>
+                                {% elif venta.estado == 'Pendiente' %}<span class="badge bg-warning-subtle text-warning-emphasis">Pendiente</span>
+                                {% elif venta.estado == 'Cancelada' %}<span class="badge bg-danger-subtle text-danger">Cancelada</span>
+                                {% else %}<span class="badge bg-secondary-subtle text-secondary">{{ venta.estado }}</span>{% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-1">
+                                    <a href="{{ url_for('bp_venta.view', id=venta.id_venta) }}" class="btn btn-sm btn-outline-primary" title="Ver detalle"><i class="bi bi-eye"></i></a>
+                                    {% if venta.estado != 'Cancelada' %}
+                                    <a href="{{ url_for('bp_venta.update', id=venta.id_venta) }}" class="btn btn-sm btn-outline-warning" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                                    {% endif %}
+                                    <a href="{{ url_for('bp_venta.factura', id=venta.id_venta) }}" class="btn btn-sm btn-outline-dark" title="Ver factura"><i class="bi bi-file-earmark-pdf"></i></a>
+                                    {% if venta.estado != 'Cancelada' %}
+                                    <form method="POST" action="{{ url_for('bp_venta.cancelar', id=venta.id_venta) }}" onsubmit="return confirm('¿Estás seguro de cancelar esta venta?');">
+                                        <button class="btn btn-sm btn-outline-danger" title="Cancelar venta"><i class="bi bi-x-circle"></i></button>
+                                    </form>
+                                    {% endif %}
+                                    {% if current_user.rol and current_user.rol.nombre|lower == 'administrador' %}
+                                    <form method="POST" action="{{ url_for('bp_venta.delete', id=venta.id_venta) }}" onsubmit="return confirm('¿Deseas eliminar definitivamente esta venta?');">
+                                        <button class="btn btn-sm btn-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center py-5"><i class="bi bi-inbox fs-1 text-muted"></i><p class="text-muted mt-2 mb-0">No se encontraron ventas registradas.</p></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

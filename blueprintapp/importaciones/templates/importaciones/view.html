@@ -1,0 +1,330 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Visualizar Importación{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+
+        <div>
+            <a href="{{ url_for('bp_importacion.index') }}"
+               class="text-decoration-none text-muted small">
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver a importaciones
+            </a>
+
+            <h2 class="fw-bold mt-3 mb-1">
+                <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                Detalle de importación
+            </h2>
+
+            <p class="text-muted mb-0">
+                Consulta toda la información de la operación registrada.
+            </p>
+        </div>
+
+        <a href="{{ url_for('bp_importacion.update', id=importacion.id_importacion) }}"
+           class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-pencil-square me-2"></i>
+            Editar importación
+        </a>
+
+    </div>
+
+    <!-- IDENTIFICACIÓN DE LA IMPORTACIÓN -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <small class="text-muted fw-semibold">
+                        CÓDIGO DE IMPORTACIÓN
+                    </small>
+
+                    <h2 class="fw-bold text-primary mt-1 mb-2">
+                        IMP-{{ "%04d"|format(importacion.id_importacion) }}
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-calendar3 me-2"></i>
+                        Fecha de importación:
+                        {{ importacion.fecha_importacion.strftime('%d/%m/%Y') }}
+                    </p>
+
+                </div>
+
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+                    {% if importacion.estado == 'Pendiente' %}
+
+                        <span class="badge rounded-pill bg-info bg-opacity-10 text-info px-4 py-3 fs-6">
+                            <i class="bi bi-clock me-1"></i>
+                            Pendiente
+                        </span>
+
+                    {% elif importacion.estado == 'En tránsito' %}
+
+                        <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning px-4 py-3 fs-6">
+                            <i class="bi bi-truck me-1"></i>
+                            En tránsito
+                        </span>
+
+                    {% elif importacion.estado == 'Recibida' %}
+
+                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-4 py-3 fs-6">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Recibida
+                        </span>
+
+                    {% elif importacion.estado == 'Cancelada' %}
+
+                        <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger px-4 py-3 fs-6">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancelada
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-secondary">
+                            {{ importacion.estado }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- INFORMACIÓN PRINCIPAL -->
+    <div class="row g-4">
+
+        <!-- DATOS DE IMPORTACIÓN -->
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white px-4 py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Información de la operación
+                    </h5>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Código de importación
+                            </small>
+
+                            <h6 class="fw-semibold mt-1">
+                                IMP-{{ "%04d"|format(importacion.id_importacion) }}
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Fecha de importación
+                            </small>
+
+                            <h6 class="fw-semibold mt-1">
+                                {{ importacion.fecha_importacion.strftime('%d/%m/%Y') }}
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                País de origen
+                            </small>
+
+                            <h6 class="fw-semibold mt-1">
+                                <i class="bi bi-geo-alt text-primary me-1"></i>
+                                {{ importacion.pais_origen }}
+                            </h6>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted">
+                                Estado actual
+                            </small>
+
+                            <h6 class="fw-semibold mt-1">
+                                {{ importacion.estado }}
+                            </h6>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- COSTO -->
+                    <div class="bg-primary bg-opacity-10 rounded-3 p-4">
+
+                        <small class="text-muted fw-semibold">
+                            COSTO TOTAL DE IMPORTACIÓN
+                        </small>
+
+                        <h2 class="fw-bold text-primary mt-2 mb-0">
+                            Bs. {{ "{:,.2f}".format(importacion.costo_total) }}
+                        </h2>
+
+                        <small class="text-muted">
+                            Importe registrado de la operación.
+                        </small>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DATOS DEL PROVEEDOR -->
+        <div class="col-lg-5">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white px-4 py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-building text-primary me-2"></i>
+                        Información del proveedor
+                    </h5>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <!-- ICONO -->
+                    <div class="text-center mb-4">
+
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center"
+                             style="width: 80px; height: 80px;">
+
+                            <i class="bi bi-building fs-1 text-primary"></i>
+
+                        </div>
+
+                        <h5 class="fw-bold mt-3 mb-1">
+                            {{ importacion.proveedor.nombre_empresa }}
+                        </h5>
+
+                        <small class="text-muted">
+                            Proveedor de la importación
+                        </small>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+
+                        <small class="text-muted">
+                            Código del proveedor
+                        </small>
+
+                        <p class="fw-semibold mb-0">
+                            PROV-{{ "%04d"|format(importacion.id_proveedor) }}
+                        </p>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <small class="text-muted">
+                            País del proveedor
+                        </small>
+
+                        <p class="fw-semibold mb-0">
+                            {{ importacion.proveedor.pais }}
+                        </p>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <small class="text-muted">
+                            Teléfono
+                        </small>
+
+                        <p class="fw-semibold mb-0">
+                            {{ importacion.proveedor.telefono or 'No registrado' }}
+                        </p>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <small class="text-muted">
+                            Correo electrónico
+                        </small>
+
+                        <p class="fw-semibold mb-0">
+                            {{ importacion.proveedor.correo or 'No registrado' }}
+                        </p>
+
+                    </div>
+
+                    <div class="mb-0">
+
+                        <small class="text-muted">
+                            Dirección
+                        </small>
+
+                        <p class="fw-semibold mb-0">
+                            {{ importacion.proveedor.direccion or 'No registrada' }}
+                        </p>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BOTONES INFERIORES -->
+    <div class="d-flex justify-content-end gap-2 mt-4">
+
+        <a href="{{ url_for('bp_importacion.index') }}"
+           class="btn btn-light border px-4">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver
+
+        </a>
+
+        <a href="{{ url_for('bp_importacion.update', id=importacion.id_importacion) }}"
+           class="btn btn-primary px-4">
+
+            <i class="bi bi-pencil-square me-1"></i>
+            Editar importación
+
+        </a>
+
+    </div>
+
+</div>
+{% endblock %}

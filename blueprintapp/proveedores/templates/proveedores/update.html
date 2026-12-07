@@ -1,0 +1,113 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Editar proveedor | Auto Import{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-panel { border:0; border-radius:15px; box-shadow:0 3px 15px rgba(30,50,70,.07); }
+    .form-label { font-size:13px; font-weight:600; color:#34495e; }
+    .form-control { padding:11px 13px; border-color:#dfe6ed; border-radius:8px; }
+    .form-control:focus { border-color:#13a6c5; box-shadow:0 0 0 .2rem rgba(19,166,197,.12); }
+    .required { color:#dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="mb-4">
+        <a href="{{ url_for('bp_proveedor.index') }}" class="text-decoration-none small text-muted">
+            <i class="bi bi-arrow-left me-1"></i>Volver a proveedores
+        </a>
+        <h3 class="fw-bold mt-3 mb-1">Editar proveedor</h3>
+        <p class="text-muted small mb-0">Modifica la información de la empresa proveedora.</p>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+        <div class="alert alert-{{ categoria }} alert-dismissible fade show">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card form-panel">
+        <div class="card-body p-4 p-lg-5">
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="rounded-3 p-3" style="background:#e8f4f8;color:#1685a5">
+                    <i class="bi bi-pencil-square fs-3"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Información empresarial</h5>
+                    <p class="text-muted small mb-0">
+                        Código: PROV-{{ "%04d"|format(proveedor.id_proveedor) }}
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST">
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre de la empresa <span class="required">*</span></label>
+                        <input type="text" name="nombre_empresa" class="form-control"
+                               value="{{ proveedor.nombre_empresa }}" maxlength="100" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">País de origen <span class="required">*</span></label>
+                        <input type="text" name="pais" class="form-control"
+                               value="{{ proveedor.pais }}" maxlength="50" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control"
+                               value="{{ proveedor.telefono or '' }}" maxlength="15">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="correo" class="form-control"
+                               value="{{ proveedor.correo or '' }}" maxlength="100">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Dirección</label>
+                        <textarea name="direccion" class="form-control"
+                                  rows="3" maxlength="150">{{ proveedor.direccion or '' }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Estado actual</label>
+                        <div>
+                            {% if proveedor.estado %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">El estado se modifica desde el listado de proveedores.</small>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-end gap-2 flex-wrap">
+                    <a href="{{ url_for('bp_proveedor.index') }}" class="btn btn-light border px-4">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save me-2"></i>Guardar cambios
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

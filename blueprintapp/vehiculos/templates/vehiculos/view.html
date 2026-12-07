@@ -1,0 +1,118 @@
+
+{% extends 'base.html' %}
+{% block title %}Detalle del Vehículo{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-car-front-fill text-primary me-2"></i>Detalle del Vehículo</h2>
+            <p class="text-muted mb-0">Información completa del vehículo registrado.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('bp_vehiculo.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>Volver</a>
+            {% if current_user.rol and current_user.rol.nombre.lower() == 'administrador' and vehiculo.estado != 'Vendido' %}
+            <a href="{{ url_for('bp_vehiculo.update', id=vehiculo.id_vehiculo) }}" class="btn btn-primary"><i class="bi bi-pencil-square me-2"></i>Editar</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                {% if vehiculo.imagen %}
+                <img src="{{ url_for('static', filename=vehiculo.imagen) }}" class="card-img-top" alt="{{ vehiculo.marca }} {{ vehiculo.modelo }}" style="height:360px; object-fit:cover;">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height:360px;">
+                    <i class="bi bi-car-front text-secondary" style="font-size:6rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <small class="text-muted">CÓDIGO DEL VEHÍCULO</small>
+                    <h3 class="fw-bold text-primary">VEH-{{ "%04d"|format(vehiculo.id_vehiculo) }}</h3>
+                    <h4 class="fw-bold">{{ vehiculo.marca }} {{ vehiculo.modelo }}</h4>
+                    <span class="badge {% if vehiculo.estado == 'Disponible' %}bg-success{% elif vehiculo.estado == 'Reservado' %}bg-warning text-dark{% elif vehiculo.estado == 'Vendido' %}bg-danger{% else %}bg-secondary{% endif %} px-3 py-2">{{ vehiculo.estado }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-info-circle text-primary me-2"></i>Características</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-6">
+                            <small class="text-muted">Marca</small>
+                            <div class="fw-semibold">{{ vehiculo.marca }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Modelo</small>
+                            <div class="fw-semibold">{{ vehiculo.modelo }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Año</small>
+                            <div class="fw-semibold">{{ vehiculo.anio }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Color</small>
+                            <div class="fw-semibold">{{ vehiculo.color or 'No especificado' }}</div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">Número de chasis</small>
+                            <div class="fw-semibold font-monospace">{{ vehiculo.numero_chasis }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-currency-dollar text-success me-2"></i>Información económica</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <small class="text-muted">Precio de compra</small>
+                        <h5 class="fw-bold">Bs. {{ "{:,.2f}".format(vehiculo.precio_compra|float) }}</h5>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Precio de venta</small>
+                        <h5 class="fw-bold text-success">Bs. {{ "{:,.2f}".format(vehiculo.precio_venta|float) }}</h5>
+                    </div>
+                    {% if current_user.rol and current_user.rol.nombre.lower() == 'administrador' %}
+                    <div class="border-top pt-3">
+                        <small class="text-muted">Margen bruto estimado</small>
+                        <h5 class="fw-bold text-primary">Bs. {{ "{:,.2f}".format((vehiculo.precio_venta - vehiculo.precio_compra)|float) }}</h5>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-box-seam text-primary me-2"></i>Importación de origen</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <small class="text-muted">Código de importación</small>
+                            <div class="fw-semibold">IMP-{{ "%04d"|format(vehiculo.id_importacion) }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">País de origen</small>
+                            <div class="fw-semibold">{{ vehiculo.importacion.pais_origen }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Proveedor</small>
+                            <div class="fw-semibold">{{ vehiculo.importacion.proveedor.nombre_empresa }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

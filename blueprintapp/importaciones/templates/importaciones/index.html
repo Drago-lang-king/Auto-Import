@@ -1,0 +1,390 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Importaciones{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-box-seam text-primary me-2"></i>
+                Gestión de Importaciones
+            </h2>
+            <p class="text-muted mb-0">
+                Administración y seguimiento de operaciones de importación.
+            </p>
+        </div>
+
+        <a href="{{ url_for('bp_importacion.create') }}"
+           class="btn btn-primary px-4 py-2 shadow-sm">
+            <i class="bi bi-plus-circle me-2"></i>
+            Nueva importación
+        </a>
+    </div>
+
+    <!-- MENSAJES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- INDICADORES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total importaciones</p>
+                        <h3 class="fw-bold mb-0">{{ total_importaciones }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+                        <i class="bi bi-box-seam fs-3 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Pendientes</p>
+                        <h3 class="fw-bold mb-0">{{ importaciones_pendientes }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-info bg-opacity-10 p-3">
+                        <i class="bi bi-clock-history fs-3 text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">En tránsito</p>
+                        <h3 class="fw-bold mb-0">{{ importaciones_transito }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-warning bg-opacity-10 p-3">
+                        <i class="bi bi-truck fs-3 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Recibidas</p>
+                        <h3 class="fw-bold mb-0">{{ importaciones_recibidas }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-success bg-opacity-10 p-3">
+                        <i class="bi bi-check-circle fs-3 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Canceladas</p>
+                        <h3 class="fw-bold mb-0">{{ importaciones_canceladas }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-danger bg-opacity-10 p-3">
+                        <i class="bi bi-x-circle fs-3 text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TABLA DE IMPORTACIONES -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Registro de importaciones</h5>
+                    <p class="text-muted small mb-0">
+                        Consulta y administra las importaciones registradas.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                    {{ importaciones|length }} registros
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body px-4">
+
+            <!-- BUSCADOR Y FILTRO -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-lg-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+
+                        <input type="text"
+                               id="buscarImportacion"
+                               class="form-control border-start-0 bg-light"
+                               placeholder="Buscar por código, país o proveedor...">
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <select id="filtroEstado" class="form-select bg-light">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en tránsito">En tránsito</option>
+                        <option value="recibida">Recibida</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- TABLA -->
+            <div class="table-responsive">
+
+                <table class="table align-middle table-hover">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-3">Código</th>
+                            <th>Proveedor</th>
+                            <th>País de origen</th>
+                            <th>Fecha</th>
+                            <th>Costo total (Bs.)</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaImportaciones">
+
+                        {% for importacion in importaciones %}
+
+                        <tr>
+
+                            <!-- CODIGO -->
+                            <td>
+                                <span class="fw-bold text-primary">
+                                    IMP-{{ "%04d"|format(importacion.id_importacion) }}
+                                </span>
+                            </td>
+
+                            <!-- PROVEEDOR -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ importacion.proveedor.nombre_empresa }}
+                                </div>
+                                <small class="text-muted">
+                                    ID: {{ importacion.id_proveedor }}
+                                </small>
+                            </td>
+
+                            <!-- PAIS -->
+                            <td>
+                                <i class="bi bi-geo-alt text-muted me-1"></i>
+                                {{ importacion.pais_origen }}
+                            </td>
+
+                            <!-- FECHA -->
+                            <td>
+                                {{ importacion.fecha_importacion.strftime('%d/%m/%Y') }}
+                            </td>
+
+                            <!-- COSTO -->
+                            <td class="fw-semibold">
+                                {{ "{:,.2f}".format(importacion.costo_total) }}
+                            </td>
+
+                            <!-- ESTADO -->
+                            <td>
+
+                                {% if importacion.estado == 'Pendiente' %}
+
+                                    <span class="badge rounded-pill bg-info bg-opacity-10 text-info px-3 py-2">
+                                        Pendiente
+                                    </span>
+
+                                {% elif importacion.estado == 'En tránsito' %}
+
+                                    <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning px-3 py-2">
+                                        En tránsito
+                                    </span>
+
+                                {% elif importacion.estado == 'Recibida' %}
+
+                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-2">
+                                        Recibida
+                                    </span>
+
+                                {% elif importacion.estado == 'Cancelada' %}
+
+                                    <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger px-3 py-2">
+                                        Cancelada
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        {{ importacion.estado }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- ACCIONES -->
+                            <td>
+                                <div class="d-flex justify-content-center gap-1">
+
+                                    <!-- VER -->
+                                    <a href="{{ url_for('bp_importacion.view', id=importacion.id_importacion) }}"
+                                       class="btn btn-sm btn-outline-info"
+                                       title="Visualizar">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <!-- EDITAR -->
+                                    <a href="{{ url_for('bp_importacion.update', id=importacion.id_importacion) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <!-- ELIMINAR -->
+                                    <form action="{{ url_for('bp_importacion.delete', id=importacion.id_importacion) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('¿Estás seguro de eliminar esta importación? Esta acción no se puede deshacer.');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Eliminar">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+
+                                <h6 class="fw-bold mt-3">
+                                    No hay importaciones registradas
+                                </h6>
+
+                                <p class="text-muted small">
+                                    Registra una nueva importación para comenzar.
+                                </p>
+
+                                <a href="{{ url_for('bp_importacion.create') }}"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Nueva importación
+                                </a>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- SIN RESULTADOS -->
+            <div id="sinResultados"
+                 class="text-center text-muted py-4 d-none">
+
+                <i class="bi bi-search fs-3"></i>
+
+                <p class="mb-0 mt-2">
+                    No se encontraron importaciones.
+                </p>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- BUSQUEDA Y FILTROS -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const buscador = document.getElementById('buscarImportacion');
+    const filtro = document.getElementById('filtroEstado');
+    const filas = document.querySelectorAll('#tablaImportaciones tr');
+    const mensaje = document.getElementById('sinResultados');
+
+    function filtrarImportaciones() {
+
+        const texto = buscador.value.toLowerCase().trim();
+        const estado = filtro.value.toLowerCase();
+
+        let visibles = 0;
+
+        filas.forEach(function (fila) {
+
+            if (fila.cells.length < 7) {
+                return;
+            }
+
+            const contenido = fila.textContent.toLowerCase();
+            const estadoFila = fila.cells[5].textContent.toLowerCase().trim();
+
+            const coincideTexto = contenido.includes(texto);
+            const coincideEstado = !estado || estadoFila.includes(estado);
+
+            const mostrar = coincideTexto && coincideEstado;
+
+            fila.style.display = mostrar ? '' : 'none';
+
+            if (mostrar) {
+                visibles++;
+            }
+
+        });
+
+        mensaje.classList.toggle('d-none', visibles > 0);
+
+    }
+
+    buscador.addEventListener('input', filtrarImportaciones);
+    filtro.addEventListener('change', filtrarImportaciones);
+
+});
+</script>
+
+{% endblock %}

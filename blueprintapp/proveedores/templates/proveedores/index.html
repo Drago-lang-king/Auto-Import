@@ -1,0 +1,195 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Proveedores | Auto Import{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
+    .page-subtitle { color:#8492a2; font-size:13px; }
+    .stat-card { border:0; border-radius:14px; box-shadow:0 3px 14px rgba(30,50,70,.06); }
+    .stat-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:21px; }
+    .stat-number { font-size:27px; font-weight:750; color:#243447; }
+    .panel { border:0; border-radius:14px; box-shadow:0 3px 14px rgba(30,50,70,.06); }
+    .table thead th { color:#66788a; font-size:11px; text-transform:uppercase; letter-spacing:.5px; white-space:nowrap; padding:15px 12px; }
+    .table tbody td { padding:14px 12px; font-size:13px; }
+    .company-avatar { width:38px; height:38px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:#e8f4f8; color:#137d9c; font-size:17px; margin-right:9px; }
+    .action-btn { width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; }
+    .search-box { max-width:390px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="page-heading mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Proveedores</h3>
+            <div class="page-subtitle">Gestión y control de empresas proveedoras</div>
+        </div>
+        <a href="{{ url_for('bp_proveedor.create') }}" class="btn btn-primary px-3 py-2">
+            <i class="bi bi-plus-lg me-2"></i>Nuevo proveedor
+        </a>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+        <div class="alert alert-{{ categoria }} alert-dismissible fade show">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center justify-content-between p-4">
+                    <div>
+                        <div class="text-muted small mb-2">Total proveedores</div>
+                        <div class="stat-number">{{ total_proveedores }}</div>
+                    </div>
+                    <div class="stat-icon" style="background:#e8f4f8;color:#1685a5">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center justify-content-between p-4">
+                    <div>
+                        <div class="text-muted small mb-2">Proveedores activos</div>
+                        <div class="stat-number text-success">{{ proveedores_activos }}</div>
+                    </div>
+                    <div class="stat-icon" style="background:#e7f6ee;color:#198754">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center justify-content-between p-4">
+                    <div>
+                        <div class="text-muted small mb-2">Proveedores inactivos</div>
+                        <div class="stat-number text-danger">{{ proveedores_inactivos }}</div>
+                    </div>
+                    <div class="stat-icon" style="background:#fcebed;color:#dc3545">
+                        <i class="bi bi-person-x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card panel">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1">Directorio de proveedores</h5>
+                    <div class="page-subtitle">Consulta y administra tus proveedores registrados</div>
+                </div>
+                <div class="search-box input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="search" id="buscarProveedor" class="form-control"
+                           placeholder="Buscar proveedor...">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tablaProveedores">
+                    <thead class="table-light">
+                        <tr>                        
+                            <th>Empresa</th>                           
+                            <th>Correo</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for proveedor in proveedores %}
+                        <tr>
+                            
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="company-avatar"><i class="bi bi-building"></i></span>
+                                    <span class="fw-semibold">{{ proveedor.nombre_empresa }}</span>
+                                </div>
+                            </td>
+                            
+                            <td>{{ proveedor.correo or 'No registrado' }}</td>
+                            <td>
+                                {% if proveedor.estado %}
+                                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">Activo</span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-1">
+                                    <a href="{{ url_for('bp_proveedor.detail', id=proveedor.id_proveedor) }}"
+                                       class="btn btn-sm btn-outline-info action-btn" title="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('bp_proveedor.update', id=proveedor.id_proveedor) }}"
+                                       class="btn btn-sm btn-outline-primary action-btn" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST"
+                                          action="{{ url_for('bp_proveedor.cambiar_estado', id=proveedor.id_proveedor) }}"
+                                          class="d-inline">
+                                        {% if proveedor.estado %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger action-btn"
+                                                title="Desactivar"
+                                                onclick="return confirm('¿Deseas desactivar este proveedor?')">
+                                            <i class="bi bi-person-x"></i>
+                                        </button>
+                                        {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success action-btn"
+                                                title="Activar"
+                                                onclick="return confirm('¿Deseas activar este proveedor?')">
+                                            <i class="bi bi-person-check"></i>
+                                        </button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="bi bi-building fs-1 text-secondary d-block mb-3"></i>
+                                <h6 class="fw-bold">No hay proveedores registrados</h6>
+                                <p class="text-muted small">Registra tu primer proveedor para comenzar.</p>
+                                <a href="{{ url_for('bp_proveedor.create') }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-lg me-1"></i>Registrar proveedor
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-muted small mt-3">
+                Mostrando {{ proveedores|length }} proveedor(es)
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('buscarProveedor').addEventListener('input', function () {
+    const filtro = this.value.toLowerCase().trim();
+    document.querySelectorAll('#tablaProveedores tbody tr').forEach(function (fila) {
+        fila.style.display = fila.textContent.toLowerCase().includes(filtro) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

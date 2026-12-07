@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Reporte de inventario | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card border-0 shadow-sm mb-4" style="background:linear-gradient(120deg,#12364c,#176b87);border-radius:15px;color:white">
+        <div class="card-body p-4">
+            <h3 class="fw-bold"><i class="bi bi-car-front me-2"></i>Reporte de inventario</h3>
+            <p class="mb-0">Consulta los vehículos registrados y su disponibilidad en AUTO IMPORT.</p>
+        </div>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-1">Filtros del reporte</h5>
+            <p class="text-muted small mb-4">Selecciona los criterios para consultar el inventario.</p>
+            <form action="{{ url_for('bp_reportes.generar', tipo='inventario') }}" method="GET">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Marca</label>
+                        <select name="marca" class="form-select">
+                            <option value="">Todas las marcas</option>
+                            {% for marca in marcas %}
+                            <option value="{{ marca }}">{{ marca }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Estado</label>
+                        <select name="estado" class="form-select">
+                            <option value="">Todos los estados</option>
+                            <option value="Disponible">Disponible</option>
+                            <option value="Vendido">Vendido</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Año desde</label>
+                        <input type="number" name="anio_desde" class="form-control" placeholder="Ej. 2018" min="1900" max="2100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Año hasta</label>
+                        <input type="number" name="anio_hasta" class="form-control" placeholder="Ej. 2026" min="1900" max="2100">
+                    </div>
+                </div>
+                <hr class="my-4">
+                <div class="d-flex justify-content-end flex-wrap gap-2">
+                    <a href="{{ url_for('bp_reportes.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+                    <button type="reset" class="btn btn-light border"><i class="bi bi-eraser"></i> Limpiar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-file-earmark-pdf"></i> Generar PDF</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="alert alert-info mt-3">
+        <i class="bi bi-info-circle me-2"></i>
+        Si dejas los filtros vacíos, se incluirán todos los vehículos registrados.
+    </div>
+</div>
+{% endblock %}

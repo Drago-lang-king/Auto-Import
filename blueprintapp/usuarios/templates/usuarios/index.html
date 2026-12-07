@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Gestión de usuarios</h2>
+            <p class="text-secondary mb-0">Administración de cuentas y permisos de acceso.</p>
+        </div>
+        <a href="{{ url_for('bp_usuario.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Nuevo usuario</a>
+    </div>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show">{{ mensaje }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        {% endfor %}
+    {% endwith %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Total usuarios</div><h3 class="fw-bold">{{ total_usuarios }}</h3></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Usuarios activos</div><h3 class="fw-bold text-success">{{ usuarios_activos }}</h3></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-secondary">Usuarios inactivos</div><h3 class="fw-bold text-danger">{{ usuarios_inactivos }}</h3></div></div></div>
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">Usuarios registrados</h5></div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light"><tr><th>ID</th><th>EMPLEADO</th><th>USUARIO</th><th>ROL</th><th>ESTADO</th><th class="text-center">ACCIONES</th></tr></thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr>
+                            <td>{{ usuario.id_usuario }}</td>
+                            <td>{% if usuario.empleado %}<strong>{{ usuario.empleado.nombre }} {{ usuario.empleado.apellido_paterno }}</strong><div class="small text-secondary">{{ usuario.empleado.area_trabajo }}</div>{% else %}Sin empleado{% endif %}</td>
+                            <td><i class="bi bi-person-circle me-1"></i>{{ usuario.username }}</td>
+                            <td>{% if usuario.rol %}<span class="badge bg-primary bg-opacity-10 text-primary">{{ usuario.rol.nombre }}</span>{% else %}Sin rol{% endif %}</td>
+                            <td>{% if usuario.estado %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-danger">Inactivo</span>{% endif %}</td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                    {% if not (usuario.rol and usuario.rol.nombre.lower() == 'administrador') %}
+                                    <a href="{{ url_for('bp_usuario.update', id=usuario.id_usuario) }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                                    <form method="POST" action="{{ url_for('bp_usuario.cambiar_estado', id=usuario.id_usuario) }}"><button class="btn btn-sm btn-outline-warning" type="submit" {% if usuario.id_usuario == current_user.id_usuario %}disabled{% endif %} title="Cambiar estado"><i class="bi bi-arrow-repeat"></i></button></form>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#password{{ usuario.id_usuario }}" title="Cambiar contraseña"><i class="bi bi-key"></i></button>
+                                    <a href="{{ url_for('bp_usuario.delete', id=usuario.id_usuario) }}" class="btn btn-sm btn-outline-danger" title="Desactivar"><i class="bi bi-trash"></i></a>
+                                    {% else %}<span class="small text-secondary">Cuenta protegida</span>{% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% if not (usuario.rol and usuario.rol.nombre.lower() == 'administrador') %}
+                        <tr class="collapse" id="password{{ usuario.id_usuario }}">
+                            <td colspan="6">
+                                <form method="POST" action="{{ url_for('bp_usuario.restablecer_password', id=usuario.id_usuario) }}" class="d-flex gap-2">
+                                    <input type="password" name="password" class="form-control form-control-sm" placeholder="Nueva contraseña (mínimo 8 caracteres)" minlength="8" required>
+                                    <button type="submit" class="btn btn-sm btn-primary">Guardar contraseña</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-secondary py-5">No hay usuarios registrados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

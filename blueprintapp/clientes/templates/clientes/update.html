@@ -1,0 +1,87 @@
+
+{% extends 'base.html' %}
+{% block title %}Editar cliente | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-md-4 py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <span class="text-primary fw-semibold small">GESTIÓN COMERCIAL</span>
+            <h3 class="fw-bold mt-2 mb-1">Editar cliente</h3>
+            <p class="text-secondary mb-0">Actualiza la información del cliente registrado.</p>
+        </div>
+        <a href="{{ url_for('bp_cliente.view', id=cliente.id_cliente) }}" class="btn btn-light border rounded-3 px-3 py-2">
+            <i class="bi bi-arrow-left me-2"></i>Volver al detalle
+        </a>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show rounded-3">
+                {{ mensaje }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-light border-bottom p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-3 d-flex align-items-center justify-content-center" style="width:50px;height:50px">
+                            <i class="bi bi-pencil-square fs-3"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Modificar información</h5>
+                            <small class="text-secondary">Cliente #{{ cliente.id_cliente }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-person-vcard text-primary me-2"></i>Datos personales</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" name="nombre" class="form-control rounded-3 py-2" maxlength="50" required value="{{ request.form.get('nombre', cliente.nombre) }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Apellido <span class="text-danger">*</span></label>
+                                <input type="text" name="apellido" class="form-control rounded-3 py-2" maxlength="50" required value="{{ request.form.get('apellido', cliente.apellido) }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Cédula de identidad (CI) <span class="text-danger">*</span></label>
+                                <input type="text" name="ci" class="form-control rounded-3 py-2" maxlength="20" required value="{{ request.form.get('ci', cliente.ci) }}">
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-telephone text-primary me-2"></i>Datos de contacto</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Teléfono</label>
+                                <input type="text" name="telefono" class="form-control rounded-3 py-2" maxlength="15" value="{{ request.form.get('telefono', cliente.telefono or '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Correo electrónico</label>
+                                <input type="email" name="correo" class="form-control rounded-3 py-2" maxlength="100" value="{{ request.form.get('correo', cliente.correo or '') }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Dirección</label>
+                                <input type="text" name="direccion" class="form-control rounded-3 py-2" maxlength="100" value="{{ request.form.get('direccion', cliente.direccion or '') }}">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 flex-wrap mt-4">
+                            <a href="{{ url_for('bp_cliente.view', id=cliente.id_cliente) }}" class="btn btn-light border rounded-3 px-4">Cancelar</a>
+                            <button type="submit" class="btn btn-primary rounded-3 px-4">
+                                <i class="bi bi-check-circle me-2"></i>Guardar cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

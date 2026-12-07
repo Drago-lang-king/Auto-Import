@@ -1,0 +1,149 @@
+
+{% extends 'base.html' %}
+{% block title %}Nuevo cliente | AUTO IMPORT{% endblock %}
+{% block content %}
+
+<style>
+    .create-page { background: #EAF0F8; min-height: 100vh; padding: 28px; border-radius: 18px; }
+    .create-header { background: linear-gradient(120deg,#101D35,#1E3A65); color: white; padding: 28px; border-radius: 17px; box-shadow: 0 8px 20px rgba(16,29,53,.16); }
+    .create-icon { width: 58px; height: 58px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.15); border-radius: 15px; display: flex; align-items: center; justify-content: center; }
+    .create-panel { background: #F8FAFC; border: 1px solid #DCE5F0; border-radius: 17px; box-shadow: 0 5px 18px rgba(16,29,53,.06); overflow: hidden; }
+    .section-title { color: #172B4D; font-weight: 700; }
+    .section-icon { width: 42px; height: 42px; background: #DBEAFE; color: #2563EB; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .form-control { border: 1px solid #D6E0ED; background: #FFFFFF; border-radius: 10px; padding: 11px 13px; }
+    .form-control:focus { border-color: #2563EB; box-shadow: 0 0 0 .2rem rgba(37,99,235,.12); }
+    .form-label { color: #334155; font-size: 13px; font-weight: 650; margin-bottom: 7px; }
+    .btn-save { background: #2563EB; color: white; border: 0; border-radius: 10px; padding: 11px 22px; font-weight: 600; }
+    .btn-save:hover { background: #1D4ED8; color: white; }
+    .btn-back { background: #E8EEF7; color: #334155; border: 1px solid #D6E0ED; border-radius: 10px; padding: 11px 18px; }
+    .btn-back:hover { background: #DCE6F3; color: #172B4D; }
+    @media(max-width:768px) { .create-page { padding: 12px; } .create-header { padding: 21px; } }
+</style>
+
+<div class="create-page">
+
+    <!-- ENCABEZADO -->
+    <div class="create-header mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="small fw-semibold mb-2" style="color:#93B8FF;letter-spacing:1.2px;">AUTO IMPORT / GESTIÓN COMERCIAL</div>
+                <h2 class="fw-bold mb-2">Registrar nuevo cliente</h2>
+                <p class="mb-0" style="color:#D1DCEC;">Incorpora un nuevo cliente al sistema de gestión.</p>
+            </div>
+            <div class="create-icon">
+                <i class="bi bi-person-plus-fill fs-2"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENSAJES -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show rounded-3 shadow-sm">
+                <i class="bi bi-info-circle-fill me-2"></i>{{ mensaje }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- FORMULARIO -->
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="create-panel">
+
+                <div class="p-4 border-bottom" style="background:#E8EEF7;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="bi bi-person-vcard fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1" style="color:#172B4D;">Información del cliente</h5>
+                            <small class="text-secondary">Completa los datos solicitados para realizar el registro.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('bp_cliente.create') }}">
+
+                        <!-- DATOS PERSONALES -->
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="section-icon"><i class="bi bi-person-fill fs-5"></i></div>
+                            <div>
+                                <h6 class="section-title mb-0">Datos personales</h6>
+                                <small class="text-secondary">Información de identificación.</small>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+                                <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Ingrese el nombre" maxlength="50" required value="{{ request.form.get('nombre', '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="apellido" class="form-label">Apellido <span class="text-danger">*</span></label>
+                                <input type="text" id="apellido" name="apellido" class="form-control" placeholder="Ingrese el apellido" maxlength="50" required value="{{ request.form.get('apellido', '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="ci" class="form-label">Cédula de identidad (CI) <span class="text-danger">*</span></label>
+                                <input type="text" id="ci" name="ci" class="form-control" placeholder="Ingrese el número de CI" maxlength="20" required value="{{ request.form.get('ci', '') }}">
+                            </div>
+                        </div>
+
+                        <hr class="my-4" style="border-color:#DCE5F0;">
+
+                        <!-- DATOS DE CONTACTO -->
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="section-icon"><i class="bi bi-telephone-fill fs-5"></i></div>
+                            <div>
+                                <h6 class="section-title mb-0">Datos de contacto</h6>
+                                <small class="text-secondary">Medios de comunicación y ubicación.</small>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label">Teléfono</label>
+                                <input type="text" id="telefono" name="telefono" class="form-control" placeholder="Ej. 70000000" maxlength="15" value="{{ request.form.get('telefono', '') }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="correo" class="form-label">Correo electrónico</label>
+                                <input type="email" id="correo" name="correo" class="form-control" placeholder="ejemplo@correo.com" maxlength="100" value="{{ request.form.get('correo', '') }}">
+                            </div>
+                            <div class="col-12">
+                                <label for="direccion" class="form-label">Dirección</label>
+                                <input type="text" id="direccion" name="direccion" class="form-control" placeholder="Ingrese la dirección del cliente" maxlength="100" value="{{ request.form.get('direccion', '') }}">
+                            </div>
+                        </div>
+
+                        <!-- INFORMACIÓN -->
+                        <div class="mt-4 p-3 rounded-3" style="background:#E8F1FF;border:1px solid #C9DDFB;">
+                            <div class="d-flex gap-2 align-items-start">
+                                <i class="bi bi-info-circle-fill text-primary mt-1"></i>
+                                <div class="small" style="color:#334B70;">
+                                    Los campos marcados con <span class="text-danger fw-bold">*</span> son obligatorios. El número de CI debe ser único.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BOTONES -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                            <a href="{{ url_for('bp_cliente.index') }}" class="btn-back text-decoration-none">
+                                <i class="bi bi-arrow-left me-2"></i>Volver
+                            </a>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('bp_cliente.index') }}" class="btn btn-light border rounded-3 px-3 py-2">Cancelar</a>
+                                <button type="submit" class="btn-save">
+                                    <i class="bi bi-person-check-fill me-2"></i>Guardar cliente
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+            <p class="text-center text-secondary small mt-3">AUTO IMPORT · Registro y gestión de clientes</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

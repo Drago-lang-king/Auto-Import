@@ -1,0 +1,158 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2 class="fw-bold" style="color: #164E63;">Registrar empleado</h2>
+        <p class="text-muted">Complete la información personal y laboral del empleado.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color: #164E63;">
+                <h5 class="mb-0">Fotografía del empleado</h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center mb-3">
+                        <img id="preview" src="https://placehold.co/150x150?text=Foto"
+                             class="rounded-circle border"
+                             style="width:150px;height:150px;object-fit:cover;">
+                    </div>
+                    <div class="col-md-9">
+                        <label class="form-label">Seleccionar fotografía</label>
+                        <input type="file" name="foto" class="form-control"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               onchange="mostrarFoto(event)">
+                        <small class="text-muted">Formatos permitidos: JPG, JPEG, PNG y WEBP.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color: #164E63;">
+                <h5 class="mb-0">Datos personales</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Apellido paterno</label>
+                        <input type="text" name="apellido_paterno" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Apellido materno</label>
+                        <input type="text" name="apellido_materno" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Carnet de identidad</label>
+                        <input type="text" name="ci" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha de nacimiento</label>
+                        <input type="date" name="fecha_nacimiento" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" maxlength="100" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Dirección</label>
+                        <input type="text" name="direccion" class="form-control">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header text-white" style="background-color: #164E63;">
+                <h5 class="mb-0">Información laboral</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Área de trabajo</label>
+                        <select name="area_trabajo" class="form-select" required>
+                            <option value="">Seleccione un área</option>
+                            <option value="Ventas">Ventas</option>
+                            <option value="Mecánica">Mecánica</option>
+                            <option value="Administración">Administración</option>
+                            <option value="Importaciones">Importaciones</option>
+                            <option value="Logística">Logística</option>
+                            <option value="Contabilidad">Contabilidad</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Cargo</label>
+                        <input type="text" name="cargo" class="form-control" required
+                               placeholder="Ej. Vendedor, Mecánico...">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha de contratación</label>
+                        <input type="date" name="fecha_contratacion" class="form-control">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Estado</label>
+                        <select name="estado" class="form-select" required>
+                            <option value="Activo" selected>Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label">Observaciones</label>
+                        <textarea name="observaciones" class="form-control" rows="3"
+                                  placeholder="Información adicional del empleado..."></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <a href="{{ url_for('bp_empleado.index') }}" class="btn btn-secondary">
+                Cancelar
+            </a>
+            <button type="submit" class="btn text-white" style="background-color: #0891B2;">
+                <i class="bi bi-save"></i> Guardar empleado
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function mostrarFoto(event) {
+    const archivo = event.target.files[0];
+    if (archivo) {
+        document.getElementById('preview').src = URL.createObjectURL(archivo);
+    }
+}
+</script>
+
+{% endblock %}

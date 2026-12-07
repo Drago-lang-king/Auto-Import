@@ -1,0 +1,332 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Roles | Auto Import{% endblock %}
+
+{% block content %}
+
+<style>
+.roles-page {
+    color: #26384a;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.page-header h2 {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.page-header p {
+    color: #8794a5;
+    margin: 0;
+}
+
+.role-stat {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    border: 1px solid #e9eef3;
+    box-shadow: 0 3px 12px rgba(20,40,60,.04);
+    height: 100%;
+}
+
+.role-stat-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 20px;
+}
+
+.role-stat h3 {
+    font-weight: 700;
+    margin: 12px 0 3px;
+}
+
+.role-stat p {
+    color: #8794a5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.role-panel {
+    background: white;
+    border: 1px solid #e9eef3;
+    border-radius: 13px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(20,40,60,.04);
+}
+
+.role-panel h5 {
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.form-control {
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.btn-create {
+    background: #087f9e;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 18px;
+}
+
+.btn-create:hover {
+    background: #075e78;
+    color: white;
+}
+
+.table thead th {
+    background: #f5f8fb;
+    color: #718096;
+    font-size: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 14px;
+}
+
+.table tbody td {
+    padding: 15px 14px;
+    vertical-align: middle;
+}
+
+.role-name {
+    font-weight: 650;
+    color: #26384a;
+}
+
+.role-description {
+    color: #8794a5;
+    font-size: 12px;
+}
+
+.status-active {
+    background: #e4f7ed;
+    color: #16834e;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-inactive {
+    background: #feecec;
+    color: #c43e3e;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media(max-width: 768px) {
+    .role-panel {
+        padding: 15px;
+    }
+}
+</style>
+
+<div class="roles-page">
+
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+        <div>
+            <h2>Gestión de roles</h2>
+            <p>Administra los perfiles y estados de acceso del sistema.</p>
+        </div>
+
+        <div>
+            <i class="bi bi-shield-lock-fill text-info fs-2"></i>
+        </div>
+    </div>
+
+    <!-- MENSAJES -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="alert alert-{{ categoria }} alert-dismissible fade show">
+                    {{ mensaje }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- ESTADISTICAS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="role-stat">
+                <div class="role-stat-icon" style="background:#e8f1ff;color:#2563eb;">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h3>{{ total_roles }}</h3>
+                <p>Total de roles</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="role-stat">
+                <div class="role-stat-icon" style="background:#e5f8ef;color:#15945c;">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h3>{{ roles_activos }}</h3>
+                <p>Roles activos</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="role-stat">
+                <div class="role-stat-icon" style="background:#ffe9e9;color:#d64d4d;">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <h3>{{ roles_inactivos }}</h3>
+                <p>Roles inactivos</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="role-panel mb-4">
+        <h5><i class="bi bi-plus-circle me-2 text-info"></i>Registrar nuevo rol</h5>
+
+        <form method="POST" action="{{ url_for('bp_rol.crear') }}">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">Nombre del rol</label>
+                    <input type="text"
+                           name="nombre"
+                           class="form-control"
+                           maxlength="30"
+                           placeholder="Ej. Vendedor"
+                           required>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Descripción</label>
+                    <input type="text"
+                           name="descripcion"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Descripción de las funciones del rol">
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-create w-100">
+                        <i class="bi bi-plus-lg me-2"></i>Crear rol
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLA DE ROLES -->
+    <div class="role-panel">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Roles registrados</h5>
+            <span class="badge text-bg-light">{{ total_roles }} registros</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre del rol</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for rol in roles %}
+                    <tr>
+
+                        <td>#{{ rol.id_rol }}</td>
+
+                        <td>
+                            <div class="role-name">{{ rol.nombre }}</div>
+                        </td>
+
+                        <td>
+                            <span class="role-description">
+                                {{ rol.descripcion or 'Sin descripción' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if rol.estado %}
+                                <span class="status-active">Activo</span>
+                            {% else %}
+                                <span class="status-inactive">Inactivo</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if rol.nombre.lower() != 'administrador' %}
+
+                            <form method="POST"
+                                  action="{{ url_for('bp_rol.cambiar_estado', id=rol.id_rol) }}"
+                                  onsubmit="return confirm('¿Deseas cambiar el estado de este rol?');">
+
+                                {% if rol.estado %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-toggle-on"></i> Desactivar
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-toggle-off"></i> Activar
+                                    </button>
+                                {% endif %}
+
+                            </form>
+
+                            {% else %}
+                                <span class="text-muted small">Rol protegido</span>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No existen roles registrados.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+
+{% extends 'base.html' %}
+{% block title %}Reporte de ventas | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card border-0 shadow-sm mb-4" style="background:linear-gradient(120deg,#12364c,#176b87);border-radius:15px;color:white">
+        <div class="card-body p-4">
+            <h3 class="fw-bold"><i class="bi bi-cart-check me-2"></i>Reporte de ventas</h3>
+            <p class="mb-0">Selecciona los filtros para generar el informe de ventas.</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-1">Filtros del reporte</h5>
+            <p class="text-muted small mb-4">Puedes seleccionar todos los registros o filtrar la información.</p>
+
+            <form action="{{ url_for('bp_reportes.generar', tipo='ventas') }}" method="GET">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Fecha desde</label>
+                        <input type="date" name="fecha_inicio" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Fecha hasta</label>
+                        <input type="date" name="fecha_fin" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Empleado</label>
+                        <select name="id_empleado" class="form-select">
+                            <option value="">Todos los empleados</option>
+                            {% for empleado in empleados %}
+                            <option value="{{ empleado.id_empleado }}">{{ empleado.nombre }} {{ empleado.apellido_paterno }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Cliente</label>
+                        <select name="id_cliente" class="form-select">
+                            <option value="">Todos los clientes</option>
+                            {% for cliente in clientes %}
+                            <option value="{{ cliente.id_cliente }}">{{ cliente.nombre }} {{ cliente.apellido }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Estado de venta</label>
+                        <select name="estado" class="form-select">
+                            <option value="">Todos los estados</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Pagada">Pagada</option>
+                            <option value="Cancelada">Cancelada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <div class="d-flex justify-content-end flex-wrap gap-2">
+                    <a href="{{ url_for('bp_reportes.index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                    <button type="reset" class="btn btn-light border">
+                        <i class="bi bi-eraser"></i> Limpiar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> Generar PDF
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3">
+        <i class="bi bi-info-circle me-2"></i>
+        Si no seleccionas filtros, se incluirán todas las ventas registradas.
+    </div>
+</div>
+{% endblock %}

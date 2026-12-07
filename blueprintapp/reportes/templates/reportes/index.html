@@ -1,0 +1,177 @@
+
+{% extends 'base.html' %}
+{% block title %}Reportes | AUTO IMPORT{% endblock %}
+{% block extra_head %}
+<style>
+.reportes-page{padding:5px 0;color:#243447}
+.reportes-header{background:linear-gradient(120deg,#102f43,#176b87);color:white;border-radius:16px;padding:30px;margin-bottom:25px;position:relative;overflow:hidden}
+.reportes-header:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.06);right:-65px;top:-110px}
+.reportes-header h2{font-weight:750;margin-bottom:8px}
+.reportes-header p{color:#d4e6ef;margin:0;font-size:14px}
+.reportes-icon{width:55px;height:55px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:27px;margin-bottom:18px}
+.reportes-section-title{font-weight:750;color:#173c55;margin:28px 0 6px}
+.reportes-subtitle{color:#8290a0;font-size:13px;margin-bottom:18px}
+.report-card{height:100%;background:white;border:1px solid #e9eef3;border-radius:14px;padding:22px;box-shadow:0 4px 15px rgba(20,40,60,.045);transition:all .2s;position:relative;overflow:hidden}
+.report-card:hover{transform:translateY(-4px);box-shadow:0 9px 24px rgba(20,40,60,.09);border-color:#cbdce7}
+.report-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.report-card-icon{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.report-card h5{font-size:16px;font-weight:750;color:#263e53;margin-bottom:8px}
+.report-card p{font-size:13px;color:#7d8b9a;line-height:1.6;margin:0;min-height:42px}
+.report-card small{display:block;margin-top:17px;color:#1685a8;font-weight:650;font-size:11px}
+.report-card small i{margin-right:5px}
+.report-blue{background:#e8f2ff;color:#2875c7}
+.report-green{background:#e6f7ef;color:#15945c}
+.report-orange{background:#fff3e3;color:#d98b21}
+.report-red{background:#ffebeb;color:#d64d4d}
+.report-purple{background:#f1ebff;color:#8054ce}
+.report-cyan{background:#e5f8fb;color:#1596a8}
+.report-dark{background:#e9eef3;color:#40566d}
+.report-info{background:white;border:1px solid #e9eef3;border-radius:13px;padding:18px;display:flex;align-items:center;gap:14px}
+.report-info-icon{width:43px;height:43px;flex-shrink:0;border-radius:12px;background:#e5f4fa;color:#1685a8;display:flex;align-items:center;justify-content:center;font-size:20px}
+.report-info strong{display:block;font-size:13px;color:#29465d}
+.report-info span{font-size:12px;color:#8794a2}
+@media(max-width:576px){.reportes-header{padding:22px}.reportes-header h2{font-size:22px}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="reportes-page">
+    <!-- ENCABEZADO -->
+    <div class="reportes-header">
+        <div class="reportes-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+        <h2>Centro de Reportes</h2>
+        <p>Consulta, analiza y genera informes de las operaciones de AUTO IMPORT.</p>
+    </div>
+
+    <!-- REPORTES COMERCIALES -->
+    <h5 class="reportes-section-title">Reportes comerciales</h5>
+    <p class="reportes-subtitle">Información sobre ventas, cobros y movimientos comerciales.</p>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-blue"><i class="bi bi-cart-check"></i></div>
+                    <i class="bi bi-bar-chart-line text-secondary fs-5"></i>
+                </div>
+                <h5>Reporte de ventas</h5>
+                <p>Consulta todas las ventas por fecha, cliente, vehículo o empleado.</p>
+                <a href="{{ url_for('bp_reportes.ventas') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-bar-graph"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-green"><i class="bi bi-cash-stack"></i></div>
+                    <i class="bi bi-check-circle text-secondary fs-5"></i>
+                </div>
+                <h5>Reporte de pagos</h5>
+                <p>Revisa quién realizó pagos, cuánto pagó, cuándo y mediante qué método.</p>
+                <small><i class="bi bi-wallet2"></i> Historial de cobros recibidos</small>
+                <a href="{{ url_for('bp_reportes.reporte_pagos') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-orange"><i class="bi bi-exclamation-circle"></i></div>
+                    <i class="bi bi-clock-history text-secondary fs-5"></i>
+                </div>
+                <h5>Reporte de deudas</h5>
+                <p>Identifica clientes con saldos pendientes, abonos realizados y montos por cobrar.</p>
+                <small><i class="bi bi-calculator"></i> Control de cuentas por cobrar</small>
+                <a href="{{ url_for('bp_reportes.reporte_deudas') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-red"><i class="bi bi-x-circle"></i></div>
+                    <i class="bi bi-clipboard-x text-secondary fs-5"></i>
+                </div>
+                <h5>Ventas canceladas</h5>
+                <p>Consulta las operaciones anuladas, sus clientes y los vehículos relacionados.</p>
+                <small><i class="bi bi-file-earmark-text"></i> Registro de anulaciones</small>
+                <a href="{{ url_for('bp_reportes.reporte_cancelaciones') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-purple"><i class="bi bi-people"></i></div>
+                    <i class="bi bi-graph-up-arrow text-secondary fs-5"></i>
+                </div>
+                <h5>Reporte de empleados</h5>
+                <p>Compara las ventas, cobros y saldos pendientes asociados a cada empleado.</p>
+                <small><i class="bi bi-person-lines-fill"></i> Rendimiento del personal</small>
+                <a href="{{ url_for('bp_reportes.reporte_empleados') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-cyan"><i class="bi bi-person-vcard"></i></div>
+                    <i class="bi bi-journal-text text-secondary fs-5"></i>
+                </div>
+                <h5>Historial de clientes</h5>
+                <p>Consulta las compras, pagos, vehículos adquiridos y deudas de cada cliente.</p>
+                <small><i class="bi bi-person-check"></i> Seguimiento de clientes</small>
+                <a href="{{ url_for('bp_reportes.reporte_clientes') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPORTES DE INVENTARIO -->
+    <h5 class="reportes-section-title">Reportes de inventario y abastecimiento</h5>
+    <p class="reportes-subtitle">Información sobre los vehículos y las importaciones.</p>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-blue"><i class="bi bi-car-front"></i></div>
+                    <i class="bi bi-box-seam text-secondary fs-5"></i>
+                </div>
+                <h5>Reporte de inventario</h5>
+                <p>Consulta vehículos disponibles, vendidos, sus marcas, modelos, precios y estados.</p>
+                <small><i class="bi bi-car-front-fill"></i> Control de vehículos</small>
+                <a href="{{ url_for('bp_reportes.reporte_inventario') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="report-card">
+                <div class="report-card-top">
+                    <div class="report-card-icon report-dark"><i class="bi bi-ship"></i></div>
+                    <i class="bi bi-globe text-secondary fs-5"></i>
+                </div>
+                <h5>Reporte de importaciones</h5>
+                <p>Consulta proveedores, países de origen, fechas, costos y vehículos importados.</p>
+                <small><i class="bi bi-truck"></i> Control de importaciones</small>
+                <a href="{{ url_for('bp_reportes.reporte_importaciones') }}" class="btn btn-sm btn-outline-primary mt-3">
+                    <i class="bi bi-file-earmark-pdf"></i> Generar reporte
+                </a>
+            </div>
+        </div>
+    </div>
+
+   
+{% endblock %}

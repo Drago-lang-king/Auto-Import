@@ -1,0 +1,180 @@
+
+{% extends 'base.html' %}
+{% block title %}Gestión de Vehículos{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-car-front-fill text-primary me-2"></i>Gestión de Vehículos</h2>
+            <p class="text-muted mb-0">Administración y control del inventario de AUTO IMPORT.</p>
+        </div>
+        {% if current_user.rol and current_user.rol.nombre.lower() == 'administrador' %}
+        <a href="{{ url_for('bp_vehiculo.create') }}" class="btn btn-primary px-4 py-2">
+            <i class="bi bi-plus-circle me-2"></i>Nuevo vehículo
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total vehículos</p>
+                        <h3 class="fw-bold mb-0">{{ total_vehiculos }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+                        <i class="bi bi-car-front-fill text-primary fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Disponibles</p>
+                        <h3 class="fw-bold text-success mb-0">{{ disponibles }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-success bg-opacity-10 p-3">
+                        <i class="bi bi-check-circle-fill text-success fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Reservados</p>
+                        <h3 class="fw-bold text-warning mb-0">{{ reservados }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-warning bg-opacity-10 p-3">
+                        <i class="bi bi-clock-history text-warning fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Vendidos</p>
+                        <h3 class="fw-bold text-danger mb-0">{{ vendidos }}</h3>
+                    </div>
+                    <div class="rounded-3 bg-danger bg-opacity-10 p-3">
+                        <i class="bi bi-cart-check-fill text-danger fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">Inventario de vehículos</h5>
+                    <small class="text-muted">Consulta y controla los vehículos registrados.</small>
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                    {{ vehiculos|length }} registros encontrados
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body border-top">
+            <form method="GET" action="{{ url_for('bp_vehiculo.index') }}" class="row g-2 mb-4">
+                <div class="col-lg-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                        <input type="text" name="buscar" class="form-control" placeholder="Buscar por marca, modelo o chasis..." value="{{ busqueda }}">
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="Disponible" {% if estado == 'Disponible' %}selected{% endif %}>Disponible</option>
+                        <option value="Reservado" {% if estado == 'Reservado' %}selected{% endif %}>Reservado</option>
+                        <option value="Vendido" {% if estado == 'Vendido' %}selected{% endif %}>Vendido</option>
+                    </select>
+                </div>
+                <div class="col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Buscar</button>
+                    <a href="{{ url_for('bp_vehiculo.index') }}" class="btn btn-outline-secondary" title="Limpiar filtros"><i class="bi bi-arrow-counterclockwise"></i></a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>FOTOGRAFÍA</th>
+                            <th>VEHÍCULO</th>
+                            <th>AÑO</th>
+                            <th>COLOR</th>
+                            <th>PRECIO DE VENTA</th>
+                            <th>ESTADO</th>
+                            <th class="text-center">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vehiculo in vehiculos %}
+                        <tr>
+                            <td>
+                                {% if vehiculo.imagen %}
+                                <img src="{{ url_for('static', filename=vehiculo.imagen) }}" alt="{{ vehiculo.marca }} {{ vehiculo.modelo }}" class="rounded shadow-sm" style="width:85px;height:60px;object-fit:cover;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width:85px;height:60px;">
+                                    <i class="bi bi-car-front text-secondary fs-3"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ vehiculo.marca }} {{ vehiculo.modelo }}</div>
+                                <small class="text-muted">Importación #{{ vehiculo.id_importacion }}</small>
+                            </td>
+                            <td>{{ vehiculo.anio }}</td>
+                            <td>{{ vehiculo.color or 'No especificado' }}</td>
+                            <td class="fw-semibold">Bs. {{ "{:,.2f}".format(vehiculo.precio_venta|float) }}</td>
+                            <td>
+                                {% if vehiculo.estado == 'Disponible' %}
+                                <span class="badge bg-success">Disponible</span>
+                                {% elif vehiculo.estado == 'Reservado' %}
+                                <span class="badge bg-warning text-dark">Reservado</span>
+                                {% elif vehiculo.estado == 'Vendido' %}
+                                <span class="badge bg-danger">Vendido</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ vehiculo.estado }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-1">
+                                    <a href="{{ url_for('bp_vehiculo.view', id=vehiculo.id_vehiculo) }}" class="btn btn-sm btn-outline-info" title="Ver detalles"><i class="bi bi-eye"></i></a>
+                                    {% if current_user.rol and current_user.rol.nombre.lower() == 'administrador' and vehiculo.estado != 'Vendido' %}
+                                    <a href="{{ url_for('bp_vehiculo.update', id=vehiculo.id_vehiculo) }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <i class="bi bi-car-front text-muted fs-1"></i>
+                                <h6 class="fw-bold mt-3">No hay vehículos registrados</h6>
+                                <p class="text-muted mb-0">Todavía no existen vehículos que coincidan con tu búsqueda.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

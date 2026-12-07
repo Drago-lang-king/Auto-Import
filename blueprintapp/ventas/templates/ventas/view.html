@@ -1,0 +1,98 @@
+
+{% extends 'base.html' %}
+{% block title %}Detalle de venta | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <a href="{{ url_for('bp_venta.index') }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Volver a ventas</a>
+            <h2 class="fw-bold mt-3 mb-1">Venta V-{{ '%04d'|format(venta.id_venta) }}</h2>
+            <p class="text-muted mb-0">Detalle de la operación comercial.</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if venta.estado != 'Cancelada' %}
+            <a href="{{ url_for('bp_venta.update', id=venta.id_venta) }}" class="btn btn-outline-warning"><i class="bi bi-pencil-square me-1"></i>Editar</a>
+            {% endif %}
+            <a href="{{ url_for('bp_venta.factura', id=venta.id_venta) }}" class="btn btn-primary"><i class="bi bi-file-earmark-pdf me-1"></i>Factura</a>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card border-0 shadow-sm rounded-3 h-100"><div class="card-body"><small class="text-muted">Total de venta</small><h4 class="fw-bold text-primary mt-2">Bs {{ "%.2f"|format(venta.total) }}</h4></div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm rounded-3 h-100"><div class="card-body"><small class="text-muted">Total pagado</small><h4 class="fw-bold text-success mt-2">Bs {{ "%.2f"|format(pagado) }}</h4></div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm rounded-3 h-100"><div class="card-body"><small class="text-muted">Saldo pendiente</small><h4 class="fw-bold text-danger mt-2">Bs {{ "%.2f"|format(saldo) }}</h4></div></div></div>
+        <div class="col-md-3"><div class="card border-0 shadow-sm rounded-3 h-100"><div class="card-body"><small class="text-muted">Estado</small><div class="mt-2">{% if venta.estado == 'Confirmada' %}<span class="badge bg-success-subtle text-success fs-6">Confirmada</span>{% elif venta.estado == 'Pendiente' %}<span class="badge bg-warning-subtle text-warning-emphasis fs-6">Pendiente</span>{% elif venta.estado == 'Cancelada' %}<span class="badge bg-danger-subtle text-danger fs-6">Cancelada</span>{% else %}<span class="badge bg-secondary">{{ venta.estado }}</span>{% endif %}</div></div></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Información del cliente</h5></div>
+                <div class="card-body px-4 pb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6"><small class="text-muted">Nombre completo</small><div class="fw-semibold">{{ venta.cliente.nombre }} {{ venta.cliente.apellido }}</div></div>
+                        <div class="col-md-6"><small class="text-muted">Documento de identidad</small><div class="fw-semibold">{{ venta.cliente.ci }}</div></div>
+                        <div class="col-md-6"><small class="text-muted">Teléfono</small><div>{{ venta.cliente.telefono or 'No registrado' }}</div></div>
+                        <div class="col-md-6"><small class="text-muted">Correo</small><div>{{ venta.cliente.correo or 'No registrado' }}</div></div>
+                        <div class="col-12"><small class="text-muted">Dirección</small><div>{{ venta.cliente.direccion or 'No registrada' }}</div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-car-front text-primary me-2"></i>Vehículos vendidos</h5></div>
+                <div class="card-body px-4">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light"><tr><th>Vehículo</th><th>Chasis</th><th class="text-end">Precio</th></tr></thead>
+                            <tbody>
+                                {% for detalle in venta.detalles %}
+                                <tr><td><div class="fw-semibold">{{ detalle.vehiculo.marca }} {{ detalle.vehiculo.modelo }}</div><small class="text-muted">Año {{ detalle.vehiculo.anio }}</small></td><td><small>{{ detalle.vehiculo.numero_chasis }}</small></td><td class="text-end fw-semibold">Bs {{ "%.2f"|format(detalle.precio_venta) }}</td></tr>
+                                {% else %}
+                                <tr><td colspan="3" class="text-center text-muted">No hay vehículos asociados.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-person-badge text-primary me-2"></i>Responsable de la venta</h5></div>
+                <div class="card-body px-4 pb-4"><div class="fw-semibold">{{ venta.empleado.nombre }} {{ venta.empleado.apellido_paterno }} {{ venta.empleado.apellido_materno }}</div><small class="text-muted">{{ venta.empleado.cargo }}</small></div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-cash-stack text-success me-2"></i>Historial de pagos</h5></div>
+                <div class="card-body px-4">
+                    {% for pago in pagos %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+                        <div><div class="fw-semibold">{{ pago.metodo_pago }}</div><small class="text-muted">{{ pago.fecha_pago.strftime('%d/%m/%Y') }}{% if pago.referencia %} · Ref. {{ pago.referencia }}{% endif %}</small></div>
+                        <strong class="text-success">Bs {{ "%.2f"|format(pago.monto) }}</strong>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted"><i class="bi bi-wallet2 fs-2"></i><p class="mb-0 mt-2">Todavía no hay pagos registrados.</p></div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if venta.estado != 'Cancelada' and saldo > 0 %}
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-plus-circle text-primary me-2"></i>Registrar pago</h5></div>
+                <div class="card-body px-4 pb-4">
+                    <form method="POST" action="{{ url_for('bp_venta.registrar_pago', id=venta.id_venta) }}">
+                        <label class="form-label fw-semibold">Monto (Bs)</label>
+                        <input type="number" name="monto" class="form-control mb-3" min="0.01" max="{{ saldo }}" step="0.01" required>
+                        <label class="form-label fw-semibold">Método de pago</label>
+                        <select name="metodo_pago" class="form-select mb-3" required><option value="">Seleccionar método</option><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option>Tarjeta</option></select>
+                        <label class="form-label fw-semibold">Referencia</label>
+                        <input type="text" name="referencia" class="form-control mb-3" maxlength="50" placeholder="N.º de comprobante (opcional)">
+                        <button type="submit" class="btn btn-success w-100"><i class="bi bi-check-circle me-2"></i>Guardar pago</button>
+                    </form>
+                </div>
+            </div>
+            {% elif venta.estado == 'Cancelada' %}
+            <div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>Esta venta está cancelada. No se pueden registrar nuevos pagos.</div>
+            {% else %}
+            <div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>La venta está pagada en su totalidad.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

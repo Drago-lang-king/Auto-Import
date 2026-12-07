@@ -1,0 +1,183 @@
+
+{% extends 'base.html' %}
+{% block title %}Clientes | AUTO IMPORT{% endblock %}
+{% block content %}
+
+<style>
+    .clientes-page { background: #EAF0F8; min-height: 100vh; padding: 28px; border-radius: 18px; }
+    .clientes-header { background: linear-gradient(120deg, #101D35, #1E3A65); color: white; padding: 30px; border-radius: 18px; box-shadow: 0 8px 22px rgba(16,29,53,.18); }
+    .clientes-header .header-icon { width: 62px; height: 62px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+    .stat-card { border: 0; border-radius: 16px; overflow: hidden; color: white; box-shadow: 0 5px 16px rgba(30,58,101,.10); transition: transform .2s; }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-blue { background: linear-gradient(120deg, #2563EB, #1D4ED8); }
+    .stat-green { background: linear-gradient(120deg, #059669, #047857); }
+    .stat-icon { width: 50px; height: 50px; border-radius: 14px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; }
+    .clientes-panel { background: #F8FAFC; border: 1px solid #DCE5F0; border-radius: 17px; box-shadow: 0 5px 18px rgba(16,29,53,.06); }
+    .clientes-table thead th { background: #E8EEF7; color: #40516B; font-size: 11px; letter-spacing: .6px; padding: 15px 14px; border-bottom: 1px solid #D7E1EF; white-space: nowrap; }
+    .clientes-table tbody td { padding: 14px; border-color: #E7EDF5; color: #334155; }
+    .clientes-table tbody tr:hover { background: #EFF5FF; }
+    .client-avatar { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg,#DBEAFE,#BFDBFE); color: #1D4ED8; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .btn-new-client { background: #2563EB; color: white; border: 0; padding: 11px 19px; border-radius: 10px; font-weight: 600; }
+    .btn-new-client:hover { background: #1D4ED8; color: white; }
+    .search-box { background: white; border: 1px solid #D8E2EF; border-radius: 10px; }
+    .search-box:focus { border-color: #2563EB; box-shadow: 0 0 0 .2rem rgba(37,99,235,.12); }
+    .action-btn { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; }
+    .empty-state { padding: 55px 15px; text-align: center; }
+    @media(max-width:768px) { .clientes-page { padding: 12px; } .clientes-header { padding: 22px; } }
+</style>
+
+<div class="clientes-page">
+
+    <!-- ENCABEZADO -->
+    <div class="clientes-header mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="small fw-semibold mb-2" style="color:#93B8FF; letter-spacing:1.3px;">AUTO IMPORT / GESTIÓN COMERCIAL</div>
+                <h2 class="fw-bold mb-2">Gestión de clientes</h2>
+                <p class="mb-0" style="color:#D1DCEC;">Administra y consulta la información de tus clientes.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="header-icon d-none d-sm-flex"><i class="bi bi-people-fill fs-2"></i></div>
+                <a href="{{ url_for('bp_cliente.create') }}" class="btn-new-client">
+                    <i class="bi bi-person-plus-fill me-2"></i>Nuevo cliente
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show rounded-3 shadow-sm">
+                <i class="bi bi-info-circle-fill me-2"></i>{{ mensaje }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- ESTADÍSTICAS -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-4">
+            <div class="stat-card stat-blue p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small mb-2" style="color:#DBEAFE;">TOTAL DE CLIENTES</div>
+                        <h2 class="fw-bold mb-0">{{ total_clientes }}</h2>
+                        <small style="color:#DBEAFE;">Clientes registrados</small>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-people-fill fs-3"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="stat-card stat-green p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small mb-2" style="color:#D1FAE5;">RESULTADOS ACTUALES</div>
+                        <h2 class="fw-bold mb-0">{{ resultados }}</h2>
+                        <small style="color:#D1FAE5;">Coincidencias encontradas</small>
+                    </div>
+                    <div class="stat-icon"><i class="bi bi-search fs-3"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA Y BUSCADOR -->
+    <div class="clientes-panel p-3 p-md-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1" style="color:#172B4D;">Directorio de clientes</h5>
+                <small class="text-secondary">Consulta los registros de tus clientes.</small>
+            </div>
+            <span class="badge rounded-pill px-3 py-2" style="background:#DBEAFE;color:#1D4ED8;">
+                <i class="bi bi-database me-1"></i>{{ resultados }} registros
+            </span>
+        </div>
+
+        <form method="GET" action="{{ url_for('bp_cliente.index') }}" class="row g-2 mb-4">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0" style="border-color:#D8E2EF;border-radius:10px 0 0 10px;">
+                        <i class="bi bi-search text-primary"></i>
+                    </span>
+                    <input type="text" name="buscar" class="form-control search-box border-start-0" style="border-radius:0 10px 10px 0;" placeholder="Buscar por nombre, apellido, CI o teléfono..." value="{{ busqueda }}">
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-3 flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Buscar
+                </button>
+                <a href="{{ url_for('bp_cliente.index') }}" class="btn btn-light border rounded-3" title="Limpiar búsqueda">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table clientes-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>CLIENTE</th>
+                        <th>DOCUMENTO</th>
+                        <th>CONTACTO</th>
+                        <th class="text-center">ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="client-avatar"><i class="bi bi-person-plus-fill fs-3"></i></div>
+                                <div>
+                                    <div class="fw-bold" style="color:#172B4D;">{{ cliente.nombre }} {{ cliente.apellido }}</div>
+                                    <small class="text-secondary">{{ cliente.correo or 'Sin correo registrado' }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge rounded-2 px-3 py-2" style="background:#EEF2FF;color:#4338CA;">{{ cliente.ci }}</span></td>
+                        <td><i class="bi bi-telephone text-secondary me-1"></i>{{ cliente.telefono or 'No registrado' }}</td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ url_for('bp_cliente.view', id=cliente.id_cliente) }}" class="btn btn-outline-primary action-btn" title="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.rol and current_user.rol.nombre.lower() == 'administrador' %}
+                                <a href="{{ url_for('bp_cliente.update', id=cliente.id_cliente) }}" class="btn btn-outline-warning action-btn" title="Editar">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('bp_cliente.delete', id=cliente.id_cliente) }}" onsubmit="return confirm('¿Estás seguro de eliminar a {{ cliente.nombre }} {{ cliente.apellido }}?');">
+                                    <button type="submit" class="btn btn-outline-danger action-btn" title="Eliminar">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="mb-3"><i class="bi bi-people" style="font-size:3.5rem;color:#94A3B8;"></i></div>
+                                <h5 class="fw-bold" style="color:#334155;">No hay clientes para mostrar</h5>
+                                <p class="text-secondary mb-3">No se encontraron registros con esa búsqueda.</p>
+                                <a href="{{ url_for('bp_cliente.create') }}" class="btn btn-primary rounded-3">
+                                    <i class="bi bi-person-plus me-2"></i>Registrar cliente
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 border-top mt-3 pt-3">
+            <small class="text-secondary">AUTO IMPORT · Directorio de clientes</small>
+            <small class="fw-semibold" style="color:#475569;">Mostrando {{ resultados }} de {{ total_clientes }} clientes</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

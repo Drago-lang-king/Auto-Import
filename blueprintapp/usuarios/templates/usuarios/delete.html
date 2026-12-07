@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('bp_usuario.index') }}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Volver a usuarios</a>
+        <h2 class="fw-bold mt-3">Desactivar usuario</h2>
+    </div>
+    <div class="card border-0 shadow-sm" style="max-width:650px">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-exclamation-triangle text-warning" style="font-size:3rem"></i>
+                <h4 class="fw-bold mt-3">¿Deseas desactivar esta cuenta?</h4>
+                <p class="text-secondary">El usuario no podrá iniciar sesión, pero sus registros se conservarán.</p>
+            </div>
+            <div class="bg-light rounded p-3 mb-4">
+                <div><strong>Usuario:</strong> {{ usuario.username }}</div>
+                <div><strong>Empleado:</strong> {% if usuario.empleado %}{{ usuario.empleado.nombre }} {{ usuario.empleado.apellido_paterno }}{% else %}Sin empleado{% endif %}</div>
+                <div><strong>Rol:</strong> {% if usuario.rol %}{{ usuario.rol.nombre }}{% else %}Sin rol{% endif %}</div>
+            </div>
+            <form method="POST" action="{{ url_for('bp_usuario.delete', id=usuario.id_usuario) }}" class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-danger"><i class="bi bi-person-x me-1"></i> Confirmar desactivación</button>
+                <a href="{{ url_for('bp_usuario.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

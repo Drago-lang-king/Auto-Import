@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- ENCABEZADO -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold" style="color:#164E63;">
+                Gestión de empleados
+            </h2>
+            <p class="text-muted mb-0">
+                Administración y control del personal de la importadora
+            </p>
+        </div>
+
+        <a href="{{ url_for('bp_empleado.create') }}"
+           class="btn text-white"
+           style="background:#0891B2;">
+            <i class="bi bi-person-plus"></i> Nuevo empleado
+        </a>
+    </div>
+
+    <!-- CONTADORES -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Total empleados</p>
+                            <h3 class="fw-bold" style="color:#164E63;">
+                                {{ total }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-people fs-1" style="color:#0891B2;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Empleados activos</p>
+                            <h3 class="fw-bold text-success">{{ activos }}</h3>
+                        </div>
+                        <i class="bi bi-person-check fs-1 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Empleados inactivos</p>
+                            <h3 class="fw-bold text-secondary">{{ inactivos }}</h3>
+                        </div>
+                        <i class="bi bi-person-x fs-1 text-secondary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TABLA DE EMPLEADOS -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header text-white py-3"
+             style="background:#164E63;">
+            <h5 class="mb-0">
+                <i class="bi bi-list-ul"></i> Lista de empleados
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <!-- BUSCADOR Y FILTROS -->
+            <form method="GET" action="{{ url_for('bp_empleado.index') }}"
+                  class="row g-2 mb-4">
+
+                <div class="col-lg-5">
+                    <input type="text" name="buscar"
+                           class="form-control"
+                           placeholder="Buscar por nombre, CI o cargo..."
+                           value="{{ buscar }}">
+                </div>
+
+                <div class="col-lg-3">
+                    <select name="area" class="form-select">
+                        <option value="">Todas las áreas</option>
+                        {% for a in areas %}
+                        <option value="{{ a }}"
+                            {% if area == a %}selected{% endif %}>
+                            {{ a }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2">
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="Activo"
+                            {% if estado == 'Activo' %}selected{% endif %}>
+                            Activo
+                        </option>
+                        <option value="Inactivo"
+                            {% if estado == 'Inactivo' %}selected{% endif %}>
+                            Inactivo
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn text-white flex-fill"
+                            style="background:#0891B2;">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+
+                    <a href="{{ url_for('bp_empleado.index') }}"
+                       class="btn btn-secondary" title="Limpiar filtros">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+
+            </form>
+
+            <!-- TABLA -->
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead style="background:#F1F5F9;">
+                        <tr>
+                            <th>Empleado</th>
+                            <th>CI</th>
+                            <th>Área</th>
+                            <th>Cargo</th>
+                            <th>Teléfono</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for empleado in empleados %}
+
+                        <tr>
+
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+
+                                    {% if empleado.foto %}
+                                    <img src="{{ url_for('static', filename=empleado.foto) }}"
+                                         class="rounded-circle"
+                                         style="width:42px;height:42px;object-fit:cover;">
+                                    {% else %}
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white"
+                                         style="width:42px;height:42px;background:#164E63;">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    {% endif %}
+
+                                    <div>
+                                        <div class="fw-semibold">
+                                            {{ empleado.nombre }}
+                                            {{ empleado.apellido_paterno }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ empleado.apellido_materno }}
+                                        </small>
+                                    </div>
+
+                                </div>
+                            </td>
+
+                            <td>{{ empleado.ci }}</td>
+                            <td>{{ empleado.area_trabajo }}</td>
+                            <td>{{ empleado.cargo }}</td>
+                            <td>{{ empleado.telefono or '-' }}</td>
+
+                            <td>
+                                {% if empleado.estado == 'Activo' %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+
+                                <button type="button"
+                                        class="btn btn-sm btn-info text-white"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalEmpleado{{ empleado.id_empleado }}"
+                                        title="Ver información">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                                <a href="{{ url_for('bp_empleado.update', id=empleado.id_empleado) }}"
+                                   class="btn btn-sm btn-warning"
+                                   title="Editar">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <form action="{{ url_for('bp_empleado.delete', id=empleado.id_empleado) }}"
+                                      method="POST"
+                                      class="d-inline"
+                                      onsubmit="return confirm('¿Está seguro de eliminar este empleado?');">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger"
+                                            title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- VENTANA MODAL DE INFORMACIÓN -->
+                        <div class="modal fade"
+                             id="modalEmpleado{{ empleado.id_empleado }}"
+                             tabindex="-1"
+                             aria-hidden="true">
+
+                            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+
+                                <div class="modal-content border-0 shadow">
+
+                                    <div class="modal-header text-white"
+                                         style="background:#164E63;">
+
+                                        <div>
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-person-vcard"></i>
+                                                Información del empleado
+                                            </h5>
+                                            <small>Detalle completo del registro</small>
+                                        </div>
+
+                                        <button type="button"
+                                                class="btn-close btn-close-white"
+                                                data-bs-dismiss="modal"></button>
+
+                                    </div>
+
+                                    <div class="modal-body p-4">
+
+                                        <div class="row align-items-center mb-4">
+
+                                            <div class="col-md-3 text-center mb-3">
+
+                                                {% if empleado.foto %}
+                                                <img src="{{ url_for('static', filename=empleado.foto) }}"
+                                                     class="rounded-circle border shadow-sm"
+                                                     style="width:120px;height:120px;object-fit:cover;">
+                                                {% else %}
+                                                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center text-white"
+                                                     style="width:120px;height:120px;background:#164E63;font-size:40px;">
+                                                    <i class="bi bi-person"></i>
+                                                </div>
+                                                {% endif %}
+
+                                            </div>
+
+                                            <div class="col-md-9">
+                                                <h4 class="fw-bold" style="color:#164E63;">
+                                                    {{ empleado.nombre }}
+                                                    {{ empleado.apellido_paterno }}
+                                                    {{ empleado.apellido_materno }}
+                                                </h4>
+
+                                                <p class="text-info mb-2">
+                                                    {{ empleado.cargo }}
+                                                </p>
+
+                                                {% if empleado.estado == 'Activo' %}
+                                                <span class="badge bg-success">Activo</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">Inactivo</span>
+                                                {% endif %}
+                                            </div>
+
+                                        </div>
+
+                                        <hr>
+
+                                        <h6 class="fw-bold mb-3" style="color:#164E63;">
+                                            <i class="bi bi-person"></i>
+                                            Datos personales
+                                        </h6>
+
+                                        <div class="row g-3 mb-3">
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Código</small>
+                                                <p>{{ empleado.id_empleado }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">CI</small>
+                                                <p>{{ empleado.ci }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Nacimiento</small>
+                                                <p>{{ empleado.fecha_nacimiento.strftime('%d/%m/%Y') if empleado.fecha_nacimiento else 'No registrado' }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Teléfono</small>
+                                                <p>{{ empleado.telefono or 'No registrado' }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Email</small>
+                                                <p>{{ empleado.email }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Dirección</small>
+                                                <p>{{ empleado.direccion or 'No registrada' }}</p>
+                                            </div>
+
+                                        </div>
+
+                                        <hr>
+
+                                        <h6 class="fw-bold mb-3" style="color:#164E63;">
+                                            <i class="bi bi-briefcase"></i>
+                                            Información laboral
+                                        </h6>
+
+                                        <div class="row g-3 mb-3">
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Área</small>
+                                                <p>{{ empleado.area_trabajo }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Cargo</small>
+                                                <p>{{ empleado.cargo }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Contratación</small>
+                                                <p>{{ empleado.fecha_contratacion.strftime('%d/%m/%Y') if empleado.fecha_contratacion else 'No registrada' }}</p>
+                                            </div>
+
+                                            <div class="col-md-4">
+                                                <small class="text-muted">Estado</small>
+                                                <p>{{ empleado.estado }}</p>
+                                            </div>
+
+                                        </div>
+
+                                        <hr>
+
+                                        <h6 class="fw-bold mb-2" style="color:#164E63;">
+                                            <i class="bi bi-card-text"></i>
+                                            Observaciones
+                                        </h6>
+
+                                        <div class="p-3 rounded"
+                                             style="background:#F8FAFC;">
+                                            {{ empleado.observaciones or 'Sin observaciones adicionales.' }}
+                                        </div>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+
+                                        <button type="button"
+                                                class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cerrar
+                                        </button>
+
+                                        <a href="{{ url_for('bp_empleado.update', id=empleado.id_empleado) }}"
+                                           class="btn text-white"
+                                           style="background:#0891B2;">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Editar información
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="bi bi-people fs-1 text-muted"></i>
+                                <p class="text-muted mt-2 mb-0">
+                                    No se encontraron empleados registrados.
+                                </p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="text-muted small">
+                Mostrando {{ empleados|length }} empleado(s) en esta consulta.
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

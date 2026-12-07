@@ -1,0 +1,94 @@
+
+{% extends 'base.html' %}
+{% block title %}Nueva venta | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('bp_venta.index') }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Volver a ventas</a>
+        <h2 class="fw-bold mt-3 mb-1"><i class="bi bi-cart-plus text-primary me-2"></i>Registrar nueva venta</h2>
+        <p class="text-muted mb-0">Completa los datos para registrar una operación comercial.</p>
+    </div>
+    <form method="POST">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Información del cliente</h5></div>
+                    <div class="card-body px-4 pb-4">
+                        <label class="form-label fw-semibold">Seleccionar cliente <span class="text-danger">*</span></label>
+                        <select name="id_cliente" class="form-select" required>
+                            <option value="">Seleccione un cliente</option>
+                            {% for cliente in clientes %}
+                            <option value="{{ cliente.id_cliente }}">{{ cliente.nombre }} {{ cliente.apellido }} — CI: {{ cliente.ci }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if not clientes %}<div class="form-text text-danger">No hay clientes registrados. Registra un cliente antes de continuar.</div>{% endif %}
+                    </div>
+                </div>
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="fw-bold mb-1"><i class="bi bi-car-front text-primary me-2"></i>Vehículos de la venta</h5>
+                        <small class="text-muted">Selecciona uno o varios vehículos disponibles.</small>
+                    </div>
+                    <div class="card-body px-4 pb-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead class="table-light"><tr><th>Seleccionar</th><th>Vehículo</th><th>Año</th><th>Chasis</th><th class="text-end">Precio</th></tr></thead>
+                                <tbody>
+                                    {% for vehiculo in vehiculos %}
+                                    <tr>
+                                        <td><input class="form-check-input vehiculo-check" type="checkbox" name="vehiculos" value="{{ vehiculo.id_vehiculo }}" data-precio="{{ vehiculo.precio_venta }}"></td>
+                                        <td><div class="fw-semibold">{{ vehiculo.marca }} {{ vehiculo.modelo }}</div><small class="text-muted">{{ vehiculo.color or 'Sin color especificado' }}</small></td>
+                                        <td>{{ vehiculo.anio }}</td>
+                                        <td><small>{{ vehiculo.numero_chasis }}</small></td>
+                                        <td class="text-end fw-semibold">Bs {{ "%.2f"|format(vehiculo.precio_venta) }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="5" class="text-center text-muted py-4">No hay vehículos disponibles.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="alert alert-info mb-0"><i class="bi bi-info-circle me-2"></i>Los vehículos seleccionados cambiarán a estado Vendido al confirmar la venta.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white p-4 rounded-top-3"><h5 class="fw-bold mb-0"><i class="bi bi-calculator me-2"></i>Resumen de venta</h5></div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-3"><span class="text-muted">Vehículos seleccionados</span><strong id="cantidad">0</strong></div>
+                        <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4"><span class="fw-semibold">Total</span><h4 class="fw-bold text-primary mb-0" id="total">Bs 0.00</h4></div>
+                        <label class="form-label fw-semibold">Pago inicial (Bs)</label>
+                        <input type="number" name="pago_inicial" id="pago_inicial" class="form-control mb-3" min="0" step="0.01" value="0">
+                        <label class="form-label fw-semibold">Método de pago</label>
+                        <select name="metodo_pago" class="form-select mb-3">
+                            <option value="Efectivo">Efectivo</option><option value="Transferencia">Transferencia</option><option value="Depósito">Depósito</option><option value="Tarjeta">Tarjeta</option>
+                        </select>
+                        <label class="form-label fw-semibold">Referencia</label>
+                        <input type="text" name="referencia" class="form-control mb-4" maxlength="50" placeholder="N.º de comprobante (opcional)">
+                        <button type="submit" class="btn btn-primary w-100 py-2" {% if not clientes or not vehiculos %}disabled{% endif %}><i class="bi bi-check-circle me-2"></i>Registrar venta</button>
+                        <a href="{{ url_for('bp_venta.index') }}" class="btn btn-light w-100 mt-2">Cancelar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checks = document.querySelectorAll('.vehiculo-check');
+    const total = document.getElementById('total');
+    const cantidad = document.getElementById('cantidad');
+    const pago = document.getElementById('pago_inicial');
+    function actualizar() {
+        let suma = 0, n = 0;
+        checks.forEach(c => { if (c.checked) { suma += Number(c.dataset.precio || 0); n++; } });
+        total.textContent = 'Bs ' + suma.toLocaleString('es-BO', {minimumFractionDigits:2, maximumFractionDigits:2});
+        cantidad.textContent = n;
+        pago.max = suma.toFixed(2);
+    }
+    checks.forEach(c => c.addEventListener('change', actualizar));
+    actualizar();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+
+{% extends 'base.html' %}
+{% block title %}Editar pago | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('bp_pago.view', id=pago.id_pago) }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-2"></i>Volver al detalle</a>
+        <h3 class="fw-bold mt-3 mb-1"><i class="bi bi-pencil-square text-warning me-2"></i>Editar pago</h3>
+        <p class="text-muted mb-0">Modifica los datos del pago P-{{ "%04d"|format(pago.id_pago) }}.</p>
+    </div>
+    <div class="row justify-content-center">
+        <div class="col-xl-7">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white px-4 py-3"><h5 class="fw-bold mb-0">Datos del pago</h5></div>
+                <div class="card-body p-4">
+                    <div class="alert alert-light border mb-4">
+                        <div class="row g-2">
+                            <div class="col-sm-6"><span class="text-muted small">Venta</span><div class="fw-semibold">V-{{ "%04d"|format(pago.venta.id_venta) }}</div></div>
+                            <div class="col-sm-6"><span class="text-muted small">Cliente</span><div class="fw-semibold">{{ pago.venta.cliente.nombre }} {{ pago.venta.cliente.apellido }}</div></div>
+                        </div>
+                    </div>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Fecha del pago <span class="text-danger">*</span></label>
+                            <input type="date" name="fecha_pago" class="form-control" value="{{ pago.fecha_pago.isoformat() }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Monto (Bs.) <span class="text-danger">*</span></label>
+                            <input type="number" name="monto" class="form-control" min="0.01" step="0.01" value="{{ pago.monto }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Método de pago <span class="text-danger">*</span></label>
+                            <select name="metodo_pago" class="form-select" required>
+                                <option value="Efectivo" {% if pago.metodo_pago == 'Efectivo' %}selected{% endif %}>Efectivo</option>
+                                <option value="Transferencia" {% if pago.metodo_pago == 'Transferencia' %}selected{% endif %}>Transferencia bancaria</option>
+                                <option value="Depósito" {% if pago.metodo_pago == 'Depósito' %}selected{% endif %}>Depósito bancario</option>
+                                <option value="Tarjeta" {% if pago.metodo_pago == 'Tarjeta' %}selected{% endif %}>Tarjeta</option>
+                                <option value="QR" {% if pago.metodo_pago == 'QR' %}selected{% endif %}>Pago por QR</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Referencia o comprobante</label>
+                            <input type="text" name="referencia" class="form-control" maxlength="50" value="{{ pago.referencia or '' }}" placeholder="Número de transacción o comprobante">
+                        </div>
+                        <div class="alert alert-warning d-flex gap-2">
+                            <i class="bi bi-exclamation-triangle fs-5"></i>
+                            <div>Verifica el monto. No puede superar el saldo disponible de la venta considerando los demás pagos.</div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ url_for('bp_pago.view', id=pago.id_pago) }}" class="btn btn-light border px-4">Cancelar</a>
+                            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>Guardar cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

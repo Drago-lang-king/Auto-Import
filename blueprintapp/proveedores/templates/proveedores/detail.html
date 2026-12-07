@@ -1,0 +1,143 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Detalle del proveedor | Auto Import{% endblock %}
+
+{% block extra_head %}
+<style>
+    .detail-panel { border:0; border-radius:15px; box-shadow:0 3px 15px rgba(30,50,70,.07); }
+    .company-header { background:linear-gradient(120deg,#102f43,#19465e); color:white; border-radius:14px 14px 0 0; padding:28px; }
+    .company-icon { width:65px; height:65px; border-radius:15px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font-size:30px; }
+    .info-item { padding:17px; border:1px solid #edf0f4; border-radius:10px; height:100%; }
+    .info-label { color:#8290a0; font-size:11px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
+    .info-value { color:#243447; font-weight:600; font-size:14px; overflow-wrap:anywhere; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Detalle del proveedor</h3>
+            <p class="text-muted small mb-0">Información completa de la empresa registrada</p>
+        </div>
+        <a href="{{ url_for('bp_proveedor.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Volver al listado
+        </a>
+    </div>
+
+    <div class="card detail-panel overflow-hidden">
+
+        <div class="company-header">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div class="company-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+                <div>
+                    <div class="small opacity-75 mb-1">
+                        PROV-{{ "%04d"|format(proveedor.id_proveedor) }}
+                    </div>
+                    <h4 class="fw-bold mb-2">{{ proveedor.nombre_empresa }}</h4>
+                    {% if proveedor.estado %}
+                        <span class="badge bg-success">Proveedor activo</span>
+                    {% else %}
+                        <span class="badge bg-danger">Proveedor inactivo</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4 p-lg-5">
+
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-card-text text-primary me-2"></i>
+                Datos generales
+            </h6>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <div class="info-label">Código del proveedor</div>
+                        <div class="info-value">PROV-{{ "%04d"|format(proveedor.id_proveedor) }}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <div class="info-label">Nombre de la empresa</div>
+                        <div class="info-value">{{ proveedor.nombre_empresa }}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <div class="info-label">País de origen</div>
+                        <div class="info-value">
+                            <i class="bi bi-globe-americas text-primary me-2"></i>{{ proveedor.pais }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <div class="info-label">Estado</div>
+                        <div class="info-value">
+                            {% if proveedor.estado %}
+                                <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Activo</span>
+                            {% else %}
+                                <span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Inactivo</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-telephone text-primary me-2"></i>
+                Información de contacto
+            </h6>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <div class="info-label">Teléfono</div>
+                        <div class="info-value">{{ proveedor.telefono or 'No registrado' }}</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <div class="info-label">Correo electrónico</div>
+                        <div class="info-value">{{ proveedor.correo or 'No registrado' }}</div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="info-item">
+                        <div class="info-label">Dirección</div>
+                        <div class="info-value">{{ proveedor.direccion or 'No registrada' }}</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-end gap-2 flex-wrap">
+                <a href="{{ url_for('bp_proveedor.index') }}" class="btn btn-light border px-4">
+                    Cerrar
+                </a>
+                <a href="{{ url_for('bp_proveedor.update', id=proveedor.id_proveedor) }}"
+                   class="btn btn-primary px-4">
+                    <i class="bi bi-pencil-square me-2"></i>Editar información
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

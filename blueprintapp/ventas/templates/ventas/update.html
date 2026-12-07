@@ -1,0 +1,79 @@
+
+{% extends 'base.html' %}
+{% block title %}Editar venta | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('bp_venta.view', id=venta.id_venta) }}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Volver al detalle</a>
+        <h2 class="fw-bold mt-3 mb-1"><i class="bi bi-pencil-square text-primary me-2"></i>Editar venta V-{{ '%04d'|format(venta.id_venta) }}</h2>
+        <p class="text-muted mb-0">Modifica los datos de la operación comercial.</p>
+    </div>
+    <form method="POST">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-3 mb-4">
+                    <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Datos del cliente</h5></div>
+                    <div class="card-body px-4 pb-4">
+                        <label class="form-label fw-semibold">Cliente</label>
+                        <select name="id_cliente" class="form-select" required>
+                            {% for cliente in clientes %}
+                            <option value="{{ cliente.id_cliente }}" {% if cliente.id_cliente == venta.id_cliente %}selected{% endif %}>{{ cliente.nombre }} {{ cliente.apellido }} — CI: {{ cliente.ci }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-white border-0 p-4"><h5 class="fw-bold mb-1"><i class="bi bi-car-front text-primary me-2"></i>Vehículos</h5><small class="text-muted">Marca los vehículos que formarán parte de esta venta.</small></div>
+                    <div class="card-body px-4 pb-4">
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead class="table-light"><tr><th>Seleccionar</th><th>Vehículo</th><th>Año</th><th>Estado</th><th class="text-end">Precio</th></tr></thead>
+                                <tbody>
+                                    {% for vehiculo in vehiculos %}
+                                    <tr>
+                                        <td><input class="form-check-input vehiculo-check" type="checkbox" name="vehiculos" value="{{ vehiculo.id_vehiculo }}" data-precio="{{ vehiculo.precio_venta }}" {% if vehiculo.id_vehiculo in seleccionados %}checked{% endif %}></td>
+                                        <td><div class="fw-semibold">{{ vehiculo.marca }} {{ vehiculo.modelo }}</div><small class="text-muted">{{ vehiculo.numero_chasis }}</small></td>
+                                        <td>{{ vehiculo.anio }}</td>
+                                        <td>{% if vehiculo.id_vehiculo in seleccionados %}<span class="badge bg-primary-subtle text-primary">En esta venta</span>{% else %}<span class="badge bg-success-subtle text-success">Disponible</span>{% endif %}</td>
+                                        <td class="text-end fw-semibold">Bs {{ "%.2f"|format(vehiculo.precio_venta) }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="5" class="text-center text-muted py-4">No hay vehículos disponibles.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 sticky-top" style="top:20px;">
+                    <div class="card-header bg-primary text-white p-4"><h5 class="fw-bold mb-0">Resumen actualizado</h5></div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between mb-3"><span class="text-muted">N.º de venta</span><strong>V-{{ '%04d'|format(venta.id_venta) }}</strong></div>
+                        <div class="d-flex justify-content-between mb-3"><span class="text-muted">Fecha</span><strong>{{ venta.fecha_venta.strftime('%d/%m/%Y') }}</strong></div>
+                        <div class="d-flex justify-content-between border-top pt-3"><span class="fw-semibold">Nuevo total</span><h4 class="fw-bold text-primary mb-0" id="total">Bs 0.00</h4></div>
+                        <div class="d-flex justify-content-between mt-3"><span class="text-muted">Pagado</span><strong>Bs {{ "%.2f"|format(venta.pagos|sum(attribute='monto')) }}</strong></div>
+                        <div class="alert alert-warning mt-3 mb-4 small"><i class="bi bi-exclamation-triangle me-2"></i>El nuevo total no puede ser menor a los pagos que ya se registraron.</div>
+                        <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-save me-2"></i>Guardar cambios</button>
+                        <a href="{{ url_for('bp_venta.view', id=venta.id_venta) }}" class="btn btn-light w-100 mt-2">Cancelar Faltante</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checks = document.querySelectorAll('.vehiculo-check');
+    const total = document.getElementById('total');
+    function actualizar() {
+        let suma = 0;
+        checks.forEach(c => { if (c.checked) suma += Number(c.dataset.precio || 0); });
+        total.textContent = 'Bs ' + suma.toLocaleString('es-BO', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    checks.forEach(c => c.addEventListener('change', actualizar));
+    actualizar();
+});
+</script>
+{% endblock %}

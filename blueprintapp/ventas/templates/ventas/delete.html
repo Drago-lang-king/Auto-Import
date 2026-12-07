@@ -1,0 +1,40 @@
+
+{% extends 'base.html' %}
+{% block title %}Eliminar venta | AUTO IMPORT{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow rounded-4">
+                <div class="card-body text-center p-5">
+                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-inline-flex align-items-center justify-content-center mb-4" style="width:80px;height:80px;">
+                        <i class="bi bi-trash3 fs-1"></i>
+                    </div>
+                    <h3 class="fw-bold">Eliminar venta</h3>
+                    <p class="text-muted">¿Estás seguro de que deseas eliminar esta venta? Esta acción no se puede deshacer.</p>
+                    <div class="bg-light rounded-3 p-3 text-start my-4">
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Código</span><strong>V-{{ '%04d'|format(venta.id_venta) }}</strong></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Cliente</span><strong>{{ venta.cliente.nombre }} {{ venta.cliente.apellido }}</strong></div>
+                        <div class="d-flex justify-content-between"><span class="text-muted">Total</span><strong>Bs {{ "%.2f"|format(venta.total) }}</strong></div>
+                    </div>
+                    
+                    {% if venta.pagos %}
+                    <div class="alert alert-warning text-start">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Esta venta tiene {{ venta.pagos|length }} pago(s) registrado(s). Al eliminarla también se eliminarán todos sus pagos y detalles asociados.
+                    </div>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('bp_venta.delete', id=venta.id_venta) }}" onsubmit="return confirm('¿Eliminar definitivamente la venta y todos sus pagos? Esta acción no se puede deshacer.');">
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-trash me-2"></i>Confirmar eliminación
+                        </button>
+                        <a href="{{ url_for('bp_venta.index') }}" class="btn btn-light px-4 ms-2">Cancelar</a>
+                    </form>
+
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

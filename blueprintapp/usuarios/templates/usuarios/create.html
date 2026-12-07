@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('bp_usuario.index') }}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Volver a usuarios</a>
+        <h2 class="fw-bold mt-3">Crear usuario</h2>
+        <p class="text-secondary">Registrar una cuenta de acceso para un empleado.</p>
+    </div>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}<div class="alert alert-{{ categoria }}">{{ mensaje }}</div>{% endfor %}
+    {% endwith %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('bp_usuario.create') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Empleado</label>
+                        <select name="id_empleado" class="form-select" required>
+                            <option value="">Seleccionar empleado</option>
+                            {% for empleado in empleados %}
+                            <option value="{{ empleado.id_empleado }}">{{ empleado.nombre }} {{ empleado.apellido_paterno }} {{ empleado.apellido_materno }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Nombre de usuario</label>
+                        <input type="text" name="username" class="form-control" maxlength="50" placeholder="Ej. juan123" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Contraseña</label>
+                        <input type="password" name="password" class="form-control" minlength="8" placeholder="Mínimo 8 caracteres" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Rol</label>
+                        <select name="id_rol" class="form-select" required>
+                            <option value="">Seleccionar rol</option>
+                            {% for rol in roles %}
+                            <option value="{{ rol.id_rol }}">{{ rol.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Crear usuario</button>
+                    <a href="{{ url_for('bp_usuario.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
