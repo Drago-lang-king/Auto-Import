@@ -13,11 +13,22 @@ def create_app():
     app = Flask(__name__, template_folder='templates')
 
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'clave_importadora_2026')
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
+    
+    database_url = os.environ.get(
         'DATABASE_URL',
         'mysql+pymysql://root:@localhost/importadora_vehiculos'
     )
+
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url.split('?')[0]
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+    ca_cert = os.environ.get('MYSQL_CA')
+    ssl_context = ssl.create_default_context(cadata=ca_cert)
+
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'connect_args': {'ssl': ssl_context}
+    }
+
 
     db.init_app(app)
     migrate.init_app(app, db)
