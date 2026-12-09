@@ -1,3 +1,4 @@
+
 import os
 from flask import Flask, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
@@ -17,9 +18,13 @@ def create_app():
         'clave_importadora_2026'
     )
 
-    # Conexion con SQLite3
-    basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-    database_path = os.path.join(basedir, 'importadora_vehiculos.db')
+    # Conexion con SQLite
+    basedir = os.path.abspath(
+        os.path.dirname(os.path.dirname(__file__))
+    )
+    database_path = os.path.join(
+        basedir, 'importadora_vehiculos.db'
+    )
 
     app.config['SQLALCHEMY_DATABASE_URI'] = (
         'sqlite:///' + database_path.replace('\\', '/')
@@ -82,7 +87,39 @@ def create_app():
     def inicio():
         return redirect(url_for('auth.login'))
 
+    # Crear administrador si no existe
     with app.app_context():
         upgrade()
+
+        admin_username = os.environ.get('ADMIN_USERNAME')
+        admin_password = os.environ.get('ADMIN_PASSWORD')
+
+        if admin_username and admin_password:
+            rol = Rol.query.filter_by(
+                nombre='Administrador'
+            ).first()
+
+            if not rol:
+                rol = Rol(
+                    nombre='Administrador',
+                    descripcion='Administrador del sistema',
+                    estado=True
+                )
+                db.session.add(rol)
+                db.session.flush()
+
+            admin = Usuario.query.filter_by(
+                username=admin_username
+            ).first()
+
+            if not admin:
+                admin = Usuario(
+                    username=admin_username,
+                    id_rol=rol.id_rol,
+                    estado=True
+                )
+                admin.establecer_password(admin_password)
+                db.session.add(admin)
+                db.session.commit()
 
     return app
