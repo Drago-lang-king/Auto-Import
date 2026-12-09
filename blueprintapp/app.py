@@ -1,7 +1,7 @@
 import os
 from flask import Flask, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
+from flask_migrate import Migrate, upgrade
 from flask_login import LoginManager
 
 db = SQLAlchemy()
@@ -81,5 +81,8 @@ def create_app():
     @app.route('/')
     def inicio():
         return redirect(url_for('auth.login'))
+
+    with app.app_context():
+        upgrade()
 
     return app

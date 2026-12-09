@@ -1,0 +1,41 @@
+[33mcommit 18b22ec9f268860a04d9cc80d6cb1507cc22230e[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Wed Dec 9 09:10:23 2026 -0400
+
+    Proyecto AUTO IMPORT actualizado cambiando de mysql a sqlite
+
+[33mcommit 98e2569e53018ec0bb192430ee5835eb2aa0441a[m[33m ([m[1;31morigin/master[m[33m)[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Tue Dec 8 16:56:55 2026 -0400
+
+    corregir ssl
+
+[33mcommit a51b7bc978cb49d2a98c284ed8900ca42ce781d9[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Tue Dec 8 16:50:27 2026 -0400
+
+    corregir conexion ssl
+
+[33mcommit b79b8f15e2833b46a97b1ecfa3dedfcbe0e59f00[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Tue Dec 8 14:06:07 2026 -0400
+
+    Preparando conexion para despliegue
+
+[33mcommit f275e907f586803241750199e25153cd483983ed[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Tue Dec 8 13:50:16 2026 -0400
+
+    Preparando aplicacion para despliegue
+
+[33mcommit 17b34f631b593787b76dca8e12410b22df0f3894[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Tue Dec 8 13:41:45 2026 -0400
+
+    Agregar base de datos AUTO IMPORT
+
+[33mcommit 9e05ae7e2637744d189f8e414cdfdd7c5674a0b8[m
+Author: Gonzalo Ramos <ramosamarugonzalo@gmail.com>
+Date:   Sun Dec 6 23:29:48 2026 -0400
+
+    Proyecto Terminado de AUTO IMPORT
