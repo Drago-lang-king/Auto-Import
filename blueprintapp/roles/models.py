@@ -1,6 +1,4 @@
-
 from blueprintapp.app import db
-
 
 class Rol(db.Model):
 

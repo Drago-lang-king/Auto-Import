@@ -1,4 +1,3 @@
-import ssl
 import os
 from flask import Flask, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
@@ -9,26 +8,23 @@ db = SQLAlchemy()
 migrate = Migrate()
 login_manager = LoginManager()
 
+
 def create_app():
     app = Flask(__name__, template_folder='templates')
 
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'clave_importadora_2026')
-    
-    database_url = os.environ.get(
-        'DATABASE_URL',
-        'mysql+pymysql://root:@localhost/importadora_vehiculos'
+    app.config['SECRET_KEY'] = os.environ.get(
+        'SECRET_KEY',
+        'clave_importadora_2026'
     )
 
-    app.config['SQLALCHEMY_DATABASE_URI'] = database_url.split('?')[0]
+    # Conexion con SQLite3
+    basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+    database_path = os.path.join(basedir, 'importadora_vehiculos.db')
+
+    app.config['SQLALCHEMY_DATABASE_URI'] = (
+        'sqlite:///' + database_path.replace('\\', '/')
+    )
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-    ca_cert = os.environ.get('MYSQL_CA')
-    ssl_context = ssl.create_default_context(cadata=ca_cert)
-
-    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-        'connect_args': {'ssl': ssl_context}
-    }
-
 
     db.init_app(app)
     migrate.init_app(app, db)
@@ -42,6 +38,7 @@ def create_app():
         from blueprintapp.usuarios.models import Usuario
         return db.session.get(Usuario, int(user_id))
 
+    # Importar modelos
     from blueprintapp.roles.models import Rol
     from blueprintapp.usuarios.models import Usuario
     from blueprintapp.empleados.models import Empleado
@@ -53,6 +50,7 @@ def create_app():
     from blueprintapp.detalle_venta.models import DetalleVenta
     from blueprintapp.pagos.models import Pago
 
+    # Importar rutas
     from blueprintapp.empleados.routes import bp_empleado
     from blueprintapp.roles.routes import bp_rol
     from blueprintapp.auth.routes import bp_auth
@@ -66,6 +64,7 @@ def create_app():
     from blueprintapp.pagos.routes import bp_pago
     from blueprintapp.reportes.routes import bp_reportes
 
+    # Registrar blueprints
     app.register_blueprint(bp_empleado)
     app.register_blueprint(bp_rol)
     app.register_blueprint(bp_auth)
